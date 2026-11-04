@@ -1,0 +1,54 @@
+{
+  "id": "demo-loaner-laptop",
+  "title": "Requesting a Loaner Laptop",
+  "subtitle": "Original demo lesson for local testing (fictional Service Hub)",
+  "isDemoContent": true,
+  "durationSec": 44,
+  "video": "/generated/demo-lesson/lesson.webm",
+  "captions": "/generated/demo-lesson/narration.vtt",
+  "scenes": [
+    {
+      "id": "intro",
+      "start": 0,
+      "end": 6,
+      "heading": "Requesting a Loaner Laptop",
+      "narration": "In this short lesson, you will learn how to request a loaner laptop in three steps."
+    },
+    {
+      "id": "step1",
+      "start": 6,
+      "end": 15,
+      "step": 1,
+      "heading": "Step 1 — Open the Service Hub",
+      "narration": "Step one. Open the Service Hub from your desktop, and choose Loaner devices."
+    },
+    {
+      "id": "step2",
+      "start": 15,
+      "end": 27,
+      "step": 2,
+      "heading": "Step 2 — Complete the request form",
+      "narration": "Step two. Fill in your pickup date, your return date, and a short reason for the loan.",
+      "onScreenOnly": {
+        "appearsAt": 19,
+        "text": "Loans longer than 14 days need manager approval."
+      }
+    },
+    {
+      "id": "step3",
+      "start": 27,
+      "end": 37,
+      "step": 3,
+      "heading": "Step 3 — Submit and collect",
+      "narration": "Step three. Submit the request. When the confirmation email arrives, collect your laptop from the IT desk.",
+      "speech": "Step three. Submit the request. When the confirmation email arrives, collect your laptop from the I T desk."
+    },
+    {
+      "id": "recap",
+      "start": 37,
+      "end": 44,
+      "heading": "Recap",
+      "narration": "That's it. Open the Service Hub, complete the form, and submit your request."
+    }
+  ]
+}

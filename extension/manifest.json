@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "CueNote",
+  "version": "0.5.0",
+  "description": "Study notes beside the video while you watch, plus your own notes (the video pauses while you type).",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "unlimitedStorage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:4173/*",
+    "https://www.youtube.com/*",
+    "https://www.youtube-nocookie.com/embed/*",
+    "https://lms.example.test/moodle/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open CueNote",
+    "default_icon": {
+      "16": "icons/cuenote-16.png",
+      "24": "icons/cuenote-24.png",
+      "32": "icons/cuenote-32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "matches": [
+        "http://127.0.0.1:4173/*",
+        "https://www.youtube.com/*"
+      ]
+    },
+    {
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "matches": [
+        "https://lms.example.test/moodle/*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "matches": [
+        "https://www.youtube.com/embed/*",
+        "https://www.youtube-nocookie.com/embed/*"
+      ],
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "capture-worklet.js"
+      ],
+      "matches": [
+        "http://127.0.0.1:4173/*",
+        "https://www.youtube.com/*",
+        "https://lms.example.test/*",
+        "https://www.youtube-nocookie.com/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:4173"
+  },
+  "icons": {
+    "16": "icons/cuenote-16.png",
+    "32": "icons/cuenote-32.png",
+    "48": "icons/cuenote-48.png",
+    "128": "icons/cuenote-128.png"
+  }
+}

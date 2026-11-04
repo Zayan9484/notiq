@@ -1,0 +1,22 @@
+# Generated media and exports (reproducible via npm scripts)
+generated/
+exports/
+vendor/
+tmp/
+
+# Never commit credentials or company material
+.env
+.env.*
+*.pem
+*.key
+secrets/
+company-material/
+training-material/
+
+# Tooling
+node_modules/
+__pycache__/
+*.log
+
+# Built extension (npm run build:extension)
+dist/

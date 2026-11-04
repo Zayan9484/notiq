@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CueNote</title>
+  <link rel="stylesheet" href="shared/notes.css">
+  <link rel="stylesheet" href="sidepanel.css">
+  <script src="vendor/mermaid.min.js"></script>
+  <script type="module" src="sidepanel.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/cuenote-32.png" width="20" height="20" alt="">
+      <h1>CueNote</h1>
+      <button id="open-settings" class="icon-btn" type="button" aria-expanded="false" aria-controls="settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+    <p id="target-status" class="video-title" role="status">Looking for a video…</p>
+    <p id="target-meta" class="small muted" hidden></p>
+  </header>
+
+  <main>
+    <section id="settings" class="settings" aria-label="Settings" hidden>
+      <label>Language
+        <select id="ai-language">
+          <option>English</option><option>Urdu</option><option>Arabic</option><option>Hindi</option>
+          <option>Spanish</option><option>French</option><option>German</option><option>Chinese</option>
+        </select>
+      </label>
+      <label>Detail
+        <select id="ai-detail">
+          <option value="concise">Concise</option>
+          <option value="detailed">Detailed</option>
+        </select>
+      </label>
+      <label title="Longer batches use fewer AI requests but notes arrive later">Notes every
+        <select id="ai-batch">
+          <option value="15">15 s</option>
+          <option value="30">30 s</option>
+          <option value="45">45 s</option>
+          <option value="60" selected>1 min</option>
+        </select>
+      </label>
+      <label class="check" title="Hover over the camera briefly to save one screenshot; move away and back for another">
+        <input type="checkbox" id="shot-hover"> Capture on hover</label>
+      <dl class="about">
+        <dt>AI provider</dt><dd id="ai-provider">Checking…</dd>
+        <dt>Server</dt><dd id="server-origin"></dd>
+        <dt>Account</dt><dd><span id="account-status">Not signed in</span> <button id="sign-in" class="link-btn" type="button" hidden>Sign in</button><button id="sign-out" class="link-btn" type="button" hidden>Sign out</button></dd>
+      </dl>
+    </section>
+
+    <div id="playback-bar"></div>
+
+    <section class="ai-row" aria-label="AI notes">
+      <button id="ai-start" class="btn btn-start" type="button" disabled>Start AI notes</button>
+      <span id="capture-indicator" class="rec" role="status" hidden><i></i>Recording</span>
+      <button id="ai-stop" class="btn btn-stop" type="button" hidden title="Stop taking AI notes for now; the video keeps playing">Pause notes</button>
+      <button id="ai-restart" class="link-btn small" type="button" hidden>New notes from start</button>
+      <span class="shot-group">
+        <span id="shot-feedback" class="shot-feedback small" role="status" hidden></span>
+        <button id="shot" class="icon-btn shot-btn" type="button" title="Save a screenshot of the video (it keeps playing)" aria-label="Save a screenshot of the video" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </span>
+    </section>
+
+    <div id="consent" class="consent-card" role="alertdialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
+      <p id="consent-title"><strong>Share this video with the AI?</strong></p>
+      <p id="consent-text" class="small">To write notes, CueNote sends this video's audio and a few still frames to
+        <span id="consent-provider">the AI service</span>. The AI provider may use them to improve its AI.
+        Don't use AI notes on confidential material.</p>
+      <fieldset id="consent-batch" class="choice">
+        <legend>Generate notes every</legend>
+        <label><input type="radio" name="consent-batch" value="30">30 seconds</label>
+        <label><input type="radio" name="consent-batch" value="60">1 minute</label>
+      </fieldset>
+      <div class="row">
+        <button id="consent-yes" class="btn btn-start" type="button">Share and start</button>
+        <button id="consent-no" class="btn" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <div id="restart-confirm" class="consent-card" role="alertdialog" aria-labelledby="restart-text" hidden>
+      <p id="restart-text" class="small">Replace this video’s AI notes and start again at 00:00? Your own notes and screenshots will be kept.</p>
+      <div class="row">
+        <button id="restart-yes" class="btn btn-start" type="button">Replace and start</button>
+        <button id="restart-no" class="btn" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <p id="site-note" class="error small" hidden></p>
+    <div id="quota-banner" class="banner-error" role="alert" hidden></div>
+    <p id="ai-error" class="error small" role="alert" hidden></p>
+    <p id="image-storage-note" class="error small" role="status" hidden></p>
+    <p id="offline-note" class="offline small" role="status" hidden></p>
+
+    <div class="doc-head">
+      <div id="doc-filter" class="nd-filter" role="group" aria-label="Show notes">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="ai" aria-pressed="false">AI notes</button>
+        <button type="button" data-filter="mine" aria-pressed="false">My notes</button>
+      </div>
+      <span id="capture-progress" class="small muted" aria-live="polite"></span>
+    </div>
+    <p id="ai-label" class="ai-label small" hidden></p>
+
+    <div id="notes-doc" aria-live="polite"></div>
+
+    <div class="composer">
+      <button id="add-note" class="composer-open" type="button" disabled title="Shortcut: N">✎ Write your own note — the video pauses while you type</button>
+      <form id="note-editor" class="note-editor" hidden novalidate>
+        <label for="note-text">My note at <span id="draft-ts" class="timestamp static"></span> <span class="small muted">· video paused</span></label>
+        <textarea id="note-text" rows="4" maxlength="5000" placeholder="Type your note. Ctrl+Enter saves, Esc cancels."></textarea>
+        <p id="note-error" class="error small" role="alert" hidden></p>
+        <div class="row">
+          <button id="save-note" class="btn btn-save" type="submit">Save note</button>
+          <button id="cancel-note" class="btn" type="button">Cancel</button>
+        </div>
+      </form>
+      <p id="storage-warning" class="error small" hidden>Notes could not be saved in extension storage.</p>
+    </div>
+
+    <section id="diagram-card" class="diagram-card" hidden>
+      <h2 id="diagram-title"></h2>
+      <div id="diagram" class="diagram"></div>
+      <details>
+        <summary>Mermaid source</summary>
+        <pre id="diagram-source"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="exports">
+    <span id="export-summary" class="small muted">Add a note to export.</span>
+    <div class="row">
+      <button class="btn" type="button" data-export="md" disabled>Markdown</button>
+      <button class="btn" type="button" data-export="docx" disabled>Word</button>
+      <button class="btn" type="button" data-export="pdf" disabled>PDF</button>
+    </div>
+    <p id="export-status" class="small muted" role="status"></p>
+  </footer>
+</body>
+</html>

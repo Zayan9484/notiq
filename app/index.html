@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training Notes Assistant</title>
+  <link rel="stylesheet" href="/shared/notes.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="/vendor/mermaid/mermaid.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 id="lesson-title">Training Notes Assistant</h1>
+      <p id="lesson-subtitle" class="muted"></p>
+    </div>
+    <span class="badge badge-demo">Prototype · demo content</span>
+  </header>
+
+  <main class="layout">
+    <section class="player" aria-label="Lesson video">
+      <video id="video" controls preload="auto" playsinline crossorigin="anonymous">
+        <track id="captions" kind="captions" srclang="en" label="Narration" default>
+      </video>
+      <div id="playback-bar"></div>
+    </section>
+
+    <aside class="notes" aria-label="Lesson notes">
+      <button id="take-notes" class="btn btn-primary" type="button" aria-expanded="false" aria-controls="mode-picker">Take notes</button>
+
+      <div id="mode-picker" class="mode-picker" hidden>
+        <p class="small muted">How would you like to take notes?</p>
+        <button class="choice" type="button" data-mode="manual">
+          <strong>Write my own notes</strong>
+          <span class="small muted">Add a note at any moment. The video pauses while you write.</span>
+        </button>
+        <button class="choice" type="button" data-mode="ai">
+          <strong>AI notes</strong>
+          <span class="small muted">Notes appear as the lesson plays.</span>
+          <span id="ai-choice-label" class="demo-banner" hidden></span>
+        </button>
+      </div>
+
+      <div id="notes-panel" hidden>
+        <div class="panel-head">
+          <p class="small muted mode-line">Mode: <strong id="mode-name"></strong></p>
+          <div id="doc-filter" class="nd-filter" role="group" aria-label="Show notes" hidden>
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="ai" aria-pressed="false">AI notes</button>
+            <button type="button" data-filter="mine" aria-pressed="false">My notes</button>
+          </div>
+        </div>
+        <p id="notes-label" class="demo-banner" role="note" hidden></p>
+
+        <div id="notes-doc" aria-live="polite"></div>
+
+        <div class="composer">
+          <button id="add-note" class="composer-open" type="button" title="Shortcut: N">✎ Write your own note — the video pauses while you type</button>
+          <form id="note-editor" class="note-editor" hidden novalidate>
+            <label for="note-text">My note at <span id="draft-ts" class="timestamp static"></span> <span class="small muted">· video paused</span></label>
+            <textarea id="note-text" rows="4" maxlength="5000" placeholder="Type your note. Ctrl+Enter saves, Esc cancels."></textarea>
+            <p id="note-error" class="error small" role="alert" hidden>Write something before saving, or press Cancel.</p>
+            <div class="editor-actions">
+              <button id="save-note" class="btn btn-save" type="submit">Save note</button>
+              <button id="cancel-note" class="btn" type="button">Cancel</button>
+            </div>
+          </form>
+          <p id="storage-warning" class="error small" hidden>This browser is blocking local storage, so notes will be lost when you refresh.</p>
+        </div>
+
+        <section id="diagram-card" class="diagram-card" hidden>
+          <h2 id="diagram-title"></h2>
+          <div id="diagram" class="diagram"></div>
+          <details>
+            <summary>Mermaid source</summary>
+            <pre id="diagram-source"></pre>
+          </details>
+        </section>
+
+        <div class="exports">
+          <span id="export-summary" class="small muted">Export:</span>
+          <button class="btn" type="button" data-export="md">Markdown</button>
+          <button class="btn" type="button" data-export="docx">Word</button>
+          <button class="btn" type="button" data-export="pdf">PDF</button>
+          <p id="export-status" class="small muted" role="status"></p>
+        </div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "training-notes-assistant",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Prototype: timestamped notes beside an internal training video, with Markdown/Word/PDF export.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/vendor-mermaid.mjs && node scripts/make-demo-video.mjs",
+    "vendor": "node scripts/vendor-mermaid.mjs",
+    "video": "node scripts/make-demo-video.mjs",
+    "start": "node server.mjs",
+    "export": "node scripts/export-demo.mjs",
+    "verify": "node scripts/verify-ai-prompt.mjs && node scripts/verify-player.mjs && node scripts/export-demo.mjs && node scripts/verify-exports.mjs && node scripts/build-extension.mjs && node scripts/verify-extension.mjs && node scripts/verify-youtube-sim.mjs && node scripts/verify-batch-choice.mjs && node scripts/verify-ai-controls.mjs && node scripts/verify-audio-capture.mjs && node scripts/verify-ownership.mjs && node scripts/verify-screenshots.mjs && node scripts/verify-lms.mjs && node scripts/verify-hosted.mjs",
+    "build:extension": "node scripts/build-extension.mjs",
+    "verify:batch": "node scripts/verify-batch-choice.mjs",
+    "verify:ai-controls": "node scripts/verify-ai-controls.mjs",
+    "verify:audio": "node scripts/verify-audio-capture.mjs",
+    "verify:ownership": "node scripts/verify-ownership.mjs",
+    "verify:screenshots": "node scripts/verify-screenshots.mjs",
+    "verify:lms": "node scripts/verify-lms.mjs",
+    "screenshots": "node scripts/screenshot-panel.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "package:employee": "node scripts/package-extension.mjs",
+    "package:dev": "node scripts/package-extension.mjs --profile developer"
+  }
+}

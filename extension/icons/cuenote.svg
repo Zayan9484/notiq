@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- CueNote: a bookmark with a play triangle cut out of it (the cut-out is transparent). -->
+  <defs>
+    <mask id="cut">
+      <path d="M30 10h68a12 12 0 0 1 12 12v96l-46-25-46 25V22a12 12 0 0 1 12-12z" fill="#fff"/>
+      <path d="M50 34v44l36-22z" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <path d="M30 10h68a12 12 0 0 1 12 12v96l-46-25-46 25V22a12 12 0 0 1 12-12z" fill="#3B82F6" mask="url(#cut)"/>
+</svg>
