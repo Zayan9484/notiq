@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New session · NOTIQ</title>
+<link rel="stylesheet" href="desktop.css">
+<style>
+  body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .head { flex: none; display: flex; align-items: center; gap: 14px; padding: 20px 28px 16px; }
+  .head img { width: 38px; height: 38px; border-radius: 10px; box-shadow: var(--shadow); }
+  .head h1 { font-size: 19px; margin: 0; font-weight: 700; }
+  .head p { margin: 1px 0 0; font-size: 13px; color: var(--muted); }
+  .body { flex: 1; min-height: 0; overflow: auto; padding: 4px 28px 20px; display: grid; gap: 22px; align-content: start; }
+  .step-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 13.5px; font-weight: 650; }
+  .step-title .n { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; background: var(--elevated); color: var(--muted); }
+  .step-title .grow { flex: 1; }
+
+  /* Capture mode */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mode { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); cursor: pointer; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+  .mode:hover { border-color: var(--line-strong); }
+  .mode input { position: absolute; opacity: 0; pointer-events: none; }
+  .mode .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--elevated); color: var(--muted); transition: background .15s ease, color .15s ease; }
+  .mode b { display: block; font-size: 14px; margin: 1px 0 3px; }
+  .mode .small { display: block; line-height: 1.45; }
+  .mode .tick { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; }
+  .mode .tick svg { opacity: 0; }
+  .mode:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .mode:has(input:checked) .ic { background: var(--accent); color: #fff; }
+  .mode:has(input:checked) .tick { background: var(--accent); border-color: var(--accent); }
+  .mode:has(input:checked) .tick svg { opacity: 1; }
+  .mode:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Windows */
+  .sources { min-height: 150px; max-height: 300px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; align-content: start;
+    padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sunken); }
+  .sources > p { margin: 8px; }
+  .src { position: relative; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--ink); padding: 6px; text-align: left; font-weight: 400;
+    display: flex; flex-direction: column; gap: 7px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+  .src:hover { border-color: var(--line-strong); }
+  .src[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+  .src .thumb { aspect-ratio: 16 / 10; border-radius: 7px; background: #0b0d12 center / contain no-repeat; display: grid; place-items: center; color: #8a90a2; font-size: 12px; }
+  .src .name { display: flex; gap: 7px; align-items: center; font-size: 12.5px; overflow: hidden; padding: 0 3px 2px; }
+  .src .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .src .name img { width: 16px; height: 16px; flex: none; }
+  .src .badge { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; display: none; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .src[aria-pressed="true"] .badge { display: grid; }
+  .src.screen .thumb { background-color: #141823; }
+  .help { margin: 8px 2px 0; }
+
+  /* Options */
+  .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 2px 16px; }
+  .opt { display: flex; align-items: center; gap: 14px; padding: 12px 0; cursor: pointer; }
+  .opt + .opt { border-top: 1px solid var(--line); }
+  .opt .txt { flex: 1; min-width: 0; }
+  .opt .txt b { display: block; font-size: 13.5px; font-weight: 600; }
+  .opt .txt .small { display: block; }
+  .opt input[type="text"] { width: 200px; }
+  .opt select { min-width: 150px; }
+  details.advanced { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  details.advanced > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 600; font-size: 13.5px; }
+  details.advanced > summary::-webkit-details-marker { display: none; }
+  details.advanced > summary .chev { transition: transform .18s ease; color: var(--muted); }
+  details.advanced[open] > summary .chev { transform: rotate(90deg); }
+  details.advanced > summary .small { margin-left: auto; font-weight: 400; }
+  details.advanced .inner { padding: 0 16px 4px; border-top: 1px solid var(--line); }
+
+  /* Footer: privacy notice, then the actions */
+  .foot { flex: none; border-top: 1px solid var(--line); padding: 14px 28px 18px; display: grid; gap: 12px; background: var(--bg); }
+  .privacy { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted); }
+  .privacy > svg { flex: none; margin-top: 2px; color: var(--faint); }
+  .privacy p { margin: 0; }
+  #consent-more { max-height: 190px; overflow: auto; margin-top: 8px; padding: 12px 14px; border-radius: 10px; background: var(--elevated); color: var(--muted); font-size: 12.5px; }
+  #consent-more ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+  .actions { display: flex; align-items: center; gap: 10px; }
+  .actions .grow { flex: 1; }
+  #error:empty { display: none; }
+  #error { margin: 0; }
+  @media (max-width: 680px) { .modes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="head">
+  <img src="/desktop/icons/app-64.png" alt="">
+  <div><h1>New session</h1><p>Choose what to capture, and NOTIQ writes the notes as it goes.</p></div>
+</header>
+
+<div class="body">
+  <section>
+    <h2 class="step-title"><span class="n">1</span>What are you capturing?</h2>
+    <div class="modes" role="radiogroup" aria-label="What are you capturing?">
+      <label class="mode"><input type="radio" name="mode" value="meeting" checked>
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.2a5 5 0 0 1 2.5 4.8"/></svg></span>
+        <span><b>Meeting</b><span class="small">Teams, Google Meet, Zoom and other meetings. Captures the discussion, decisions and action items.</span></span>
+        <span class="tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>
+      <label class="mode"><input type="radio" name="mode" value="screen">
+        <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M10 8.5l4.5 2.25L10 13z" fill="currentColor"/><path d="M8 20h8" stroke-linecap="round"/></svg></span>
+        <span><b>Video / Screen</b><span class="small">YouTube, courses, demos and screen recordings. Study notes from what is said and shown.</span></span>
+        <span class="tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="step-title"><span class="n">2</span>Choose a window <span class="small" style="font-weight:400">or a whole screen</span><span class="grow"></span>
+      <button class="btn btn-ghost" type="button" id="refresh" style="height:30px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>
+        Refresh</button></h2>
+    <div class="sources" id="sources" role="listbox" aria-label="Windows and screens"><p class="small">Looking for windows…</p></div>
+    <p class="small help" id="help">Minimized windows can't be recorded: open one again, then Refresh. <span id="help-visible">Keep the chosen window visible while recording; apps stop drawing covered windows.</span></p>
+  </section>
+
+  <section>
+    <h2 class="step-title"><span class="n">3</span>Audio and speakers</h2>
+    <div class="panel">
+      <label class="opt"><span class="txt"><b>Include my microphone</b><span class="small">Your own voice. The PC's sound (everyone else, the video) is always included.</span></span>
+        <input type="checkbox" class="switch" id="mic"></label>
+      <label class="opt meeting-only"><span class="txt"><b>See who is speaking</b><span class="small">Reads names on the meeting window and who is highlighted as they talk.</span></span>
+        <input type="checkbox" class="switch" id="speakers"></label>
+      <label class="opt meeting-only"><span class="txt"><b>Your name</b><span class="small">So your own points are credited to you.</span></span>
+        <input type="text" id="you" maxlength="80" placeholder="as people call you"></label>
+    </div>
+  </section>
+
+  <details class="advanced" id="advanced">
+    <summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      Advanced settings <span class="small" id="advanced-summary"></span></summary>
+    <div class="inner">
+      <label class="opt"><span class="txt"><b>Notes every</b><span class="small">How often a part goes to the AI. Shorter is quicker to see; longer gives fuller notes.</span></span>
+        <select id="batch"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label>
+      <label class="opt screen-only"><span class="txt"><b>Screenshots of just the video</b><span class="small">Leave out the browser bars, page and sidebars around the video.</span></span>
+        <input type="checkbox" class="switch" id="video-only"></label>
+    </div>
+  </details>
+
+  <div id="key-box" class="note" hidden>
+    <b>AI notes need a Gemini API key</b> (free from aistudio.google.com/apikey).
+    <div style="display:flex;gap:8px;margin-top:8px"><input type="password" id="key" placeholder="Paste your key" style="flex:1"><button class="btn" type="button" id="key-save">Save</button></div>
+    <span id="key-msg"></span>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="privacy">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.4-3 8.1-7 9.5-4-1.4-7-5.1-7-9.5V6z"/></svg>
+    <div>
+      <p id="consent">To write notes, NOTIQ sends what this PC plays (for a meeting, everyone's voices) <span id="consent-mic" hidden>and your microphone </span><span id="consent-frames" hidden>and pictures of the chosen window </span><span id="consent-cues" hidden>and small pictures of the meeting window (names and who is speaking) </span>to Google Gemini. The free Gemini service may use them to improve its products. <button class="link" type="button" id="consent-toggle" aria-expanded="false" aria-controls="consent-more">Learn more</button></p>
+      <div id="consent-more" hidden>
+        <ul>
+          <li><b>Sound:</b> everything this PC plays while recording, in parts of the chosen length, so keep music and other videos off. <span id="more-mic" hidden>Your microphone is mixed in.</span></li>
+          <li id="more-frames" hidden><b>Screenshots:</b> pictures of the chosen window (or just its video) when it changes. They go to the AI and are kept with your notes.</li>
+          <li id="more-cues" hidden><b>Meeting pictures:</b> a small picture of the meeting window every few seconds, so the AI can read names and see who is speaking. They show people's faces as well as names, and are not kept.</li>
+          <li><b>Where it goes:</b> Google Gemini, with the key saved in Settings. On the free service Google may use what is sent to improve its products; for client or confidential meetings use a paid or company-approved key.</li>
+          <li><b>What stays here:</b> the notes and screenshots are saved only on this PC.</li>
+          <li><b>In a meeting,</b> tell the others that notes are being taken.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="error small" id="error" role="alert"></p>
+  <div class="actions">
+    <span class="small" id="start-hint">Choose a window to start.</span>
+    <span class="grow"></span>
+    <button class="btn" type="button" id="cancel">Cancel</button>
+    <button class="btn btn-primary" type="button" id="start" disabled>
+      <span class="rec-dot" style="background:currentColor;animation:none;width:7px;height:7px"></span>
+      <span id="start-label">Start recording</span></button>
+  </div>
+</footer>
+<script src="picker.js"></script>
+</body>
+</html>

@@ -20,3 +20,9 @@ __pycache__/
 
 # Built extension (npm run build:extension)
 dist/
+
+# Demo recordings and presentation media (company material; never committed)
+media/
+
+# Built desktop helper (npm run build:desktop-audio)
+desktop/bin/

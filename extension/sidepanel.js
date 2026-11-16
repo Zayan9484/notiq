@@ -12,6 +12,7 @@ import { buildMarkdown } from './shared/export-format.js';
 import { fmt } from './shared/format.js';
 import { zip } from './shared/zip.js';
 import { forgetImages, imageUrl, saveImage } from './images.js';
+import { addToTab } from './inject.js';
 
 const api = createNotesApi(CONFIG.backend, { getToken: async () => (await getSession())?.token ?? null });
 const params = new URLSearchParams(location.search);
@@ -116,7 +117,12 @@ function renderDoc() {
   const status = [];
   const shown = state.video?.videoKey;
   if (shown && (state.processing === shown || state.queue.some((q) => q.owner.videoKey === shown))) status.push({ kind: 'making', text: 'Making your notes…' });
-  if (!state.capturing && state.ai.pausedAt != null) {
+  if (state.finishing) {
+    status.push({ kind: 'making', text: state.video?.meeting ? 'Finishing: the last notes, then the meeting summary…' : 'Finishing: the last notes, then the diagram…' });
+  } else if (!state.capturing && state.ai.finishedAt && state.ai.sections.length) {
+    status.push({ kind: 'idle', text: 'Notes finished and saved here. Export them below, or find them here when you open this '
+      + `${state.video?.meeting ? 'meeting' : 'video'} again.` });
+  } else if (!state.capturing && state.ai.pausedAt != null) {
     status.push({ kind: 'idle', text: `Notes paused at ${fmt(state.ai.pausedAt)}` });
   } else if (state.capturing) {
     // While the video is paused, capture waits for it; otherwise a countdown to the next batch of notes.
@@ -126,7 +132,7 @@ function renderDoc() {
       : null;
     if (p?.paused) status.push({ kind: 'watching', text: 'Paused — notes resume when you play' });
     else if (!state.processed) status.push({ kind: 'listening', text: 'Listening for your first note…', countdown: left });
-    else status.push({ kind: 'watching', text: 'Watching your video', countdown: left });
+    else status.push({ kind: 'watching', text: state.video?.meeting ? 'Listening to the meeting' : 'Watching your video', countdown: left });
   }
   docView.render({
     sections: state.ai.sections,
@@ -161,16 +167,20 @@ function showTitle(text, full = text) {
  * Finds the frame of the tab that holds the video (a playing one first, else the largest) and, on the LMS, the
  * activity named by the lesson page. Frames without CueNote (other sites) are skipped by Chrome.
  */
-async function findVideoFrame(tabId) {
+async function findVideoFrame(tabId, { add = true } = {}) {
   let frames = [];
   try {
     frames = (await chrome.scripting.executeScript({
       target: { tabId, allFrames: true },
-      func: () => (typeof window.__cuenoteFrame === 'function' ? window.__cuenoteFrame() : null),
+      // Only a live CueNote counts (a copy left behind by an update can no longer take commands).
+      func: () => (typeof window.__tnaContent === 'function' && window.__tnaContent() && typeof window.__cuenoteFrame === 'function'
+        ? window.__cuenoteFrame() : null),
     })).filter((r) => r.result).map((r) => ({ frameId: r.frameId, ...r.result }));
   } catch {
     return null;    // a page CueNote does not run on
   }
+  // A tab opened before CueNote was installed, updated or switched on: add CueNote to it, then look again (no reload).
+  if (!frames.length && add && await addToTab(tabId)) return findVideoFrame(tabId, { add: false });
   const withVideo = frames.filter((f) => f.video).sort((a, b) => (b.video.playing - a.video.playing) || (b.video.area - a.video.area));
   if (!withVideo.length) return null;
   return { frameId: withVideo[0].frameId, lms: frames.find((f) => f.frameId === 0)?.lms ?? null };
@@ -193,6 +203,18 @@ function inLesson(hello, lms) {
     site: lms.site,
     lms: true,
   };
+}
+
+/** Shows the connected video's title and details (site, length), and remembers them for exports. */
+function showTarget(hello) {
+  state.video = hello;
+  state.lastShown = { videoKey: hello.videoKey, lessonTitle: hello.lessonTitle };
+  chrome.storage.local.set({ [storageKey('meta', hello.videoKey)]: videoMeta(hello) }).catch(() => {});
+  showTitle(hello.lessonTitle);
+  $('target-meta').textContent = hello.meeting ? 'Google Meet · meeting notes from audio'
+    : [isDemoPage(hello.pageUrl) ? 'Local demo' : hello.site, hello.lms ? 'YouTube video' : '', hello.duration ? fmt(hello.duration) : ''].filter(Boolean).join(' · ');
+  $('target-meta').title = hello.videoTitle ? `Video: ${hello.videoTitle}` : '';
+  $('target-meta').hidden = false;
 }
 
 // Connections run one at a time (page loads, video changes and a late embedded player can all ask for one).
@@ -240,21 +262,24 @@ async function connectNow() {
   }
   state.tabId = tab.id;
   state.frameId = target.frameId;
-  state.video = hello;
-  state.lastShown = { videoKey: hello.videoKey, lessonTitle: hello.lessonTitle };
-  chrome.storage.local.set({ [storageKey('meta', hello.videoKey)]: videoMeta(hello) }).catch(() => {});
-  showTitle(hello.lessonTitle);
-  $('target-meta').textContent = [isDemoPage(hello.pageUrl) ? 'Local demo' : hello.site, hello.lms ? 'YouTube video' : '', hello.duration ? fmt(hello.duration) : ''].filter(Boolean).join(' · ');
-  $('target-meta').title = hello.videoTitle ? `Video: ${hello.videoTitle}` : '';
-  $('target-meta').hidden = false;
+  state.lms = target.lms;
+  // Another video (YouTube autoplay, a click): the batch count and any message were about the previous one.
+  if (state.lastShown && state.lastShown.videoKey !== hello.videoKey) {
+    state.processed = 0;
+    showAiError('');
+  }
+  showTarget(hello);
   renderSiteNote();
   $('add-note').disabled = false;
   $('shot').disabled = false;
-  $('playback-bar').hidden = false;
+  // A meeting has no video to control or screenshot: notes are stamped with meeting time.
+  $('playback-bar').hidden = !!hello.meeting;
+  $('shot').hidden = !!hello.meeting;
   await manual.load();
   loadAi(await readKey(storageKey('ai')));
   await pollState();
-  updateStartButton();
+  // Whatever started this connection (the tab's address changing, a video-changed message), show its state.
+  renderCapture();
 }
 
 async function pollState() {
@@ -263,6 +288,11 @@ async function pollState() {
     state.playback = await send({ type: 'tna:state' });
     const { rate, ...rest } = state.playback;
     bar.update(Date.now() - rateChangedAt < 1000 ? rest : state.playback);
+    // The length was not known yet when the panel connected (a player still loading, or an ad): show it now.
+    const d = state.playback.duration;
+    if (state.video && !state.video.meeting && !state.video.duration && !state.playback.ad && Number.isFinite(d) && d > 0) {
+      showTarget({ ...state.video, duration: d });
+    }
   } catch {
     state.playback = null;
   }
@@ -358,6 +388,9 @@ function normalizeAi(saved = {}) {
     // A new session starts with "New notes from start"; answers that belong to an older one are dropped.
     session: saved.session ?? '',
     pausedAt: Number.isFinite(saved.pausedAt) ? saved.pausedAt : null,
+    // Set by "Stop notes": the last part was written and the notes are complete (until notes are continued).
+    finishedAt: typeof saved.finishedAt === 'string' ? saved.finishedAt : null,
+    summary: saved.summary ?? null,
     ...(saved.video ? { video: saved.video } : {}),
   };
 }
@@ -407,17 +440,49 @@ function renderAi() {
   renderDoc();
 }
 
-/** "Resume notes" carries on with this video's AI notes; "New notes from start" replaces them. */
+/**
+ * "Pause notes" takes a break and "Resume notes" carries on; "Stop notes" finishes (the last part is written, then
+ * the diagram or meeting summary) and "Continue notes" adds to finished notes; "New notes from start" replaces them.
+ */
 function renderAiButtons() {
   const resumable = state.ai.sections.length > 0 || state.ai.pausedAt != null;
-  $('ai-start').textContent = resumable ? 'Resume notes' : 'Start AI notes';
-  $('ai-restart').hidden = state.capturing || !resumable || !state.video;
+  const meetingMode = !!state.video?.meeting;
+  const finished = !!state.ai.finishedAt;
+  $('ai-start').textContent = !resumable ? (meetingMode ? 'Start meeting notes' : 'Start AI notes') : finished ? 'Continue notes' : 'Resume notes';
+  // Stop is offered while taking notes and while paused, until the notes are finished.
+  $('ai-finish').hidden = !state.video || (!state.capturing && !(state.ai.pausedAt != null && !finished)) || state.finishing;
+  $('ai-finish').disabled = state.stopping;
+  $('ai-restart').hidden = state.capturing || state.finishing || !resumable || !state.video;
+  $('ai-summarize').hidden = !meetingMode || state.capturing || !state.ai.sections.length || !!state.ai.summary;
+  renderSummary();
+}
+
+/** The meeting summary card, above the notes. */
+function renderSummary() {
+  const s = state.ai.summary;
+  $('summary-card').hidden = !s || !state.video?.meeting;
+  if (!s) return;
+  const box = $('summary-body');
+  box.replaceChildren();
+  const add = (tag, text, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; box.append(n); return n; };
+  if (s.overview) add('p', s.overview, 'small');
+  const list = (title, items) => {
+    if (!items?.length) return;
+    add('h4', title);
+    const ul = add('ul', '', 'small');
+    for (const i of items) { const li = document.createElement('li'); li.textContent = i; ul.append(li); }
+  };
+  list('Decisions', s.decisions);
+  list('Action items', (s.actionItems ?? []).map((a) => `${a.task} (owner: ${a.owner}; due: ${a.due})`));
+  list('Open questions', s.openQuestions);
+  // Who said what (when the notes know who spoke).
+  list('Who said what', (s.byPerson ?? []).map((p) => `${p.name}: ${p.summary}${p.points?.length ? ` (${p.points.join('; ')})` : ''}`));
 }
 
 function renderCapture() {
   renderAiButtons();
-  $('ai-start').hidden = state.capturing;
-  $('ai-stop').hidden = !state.capturing;
+  $('ai-start').hidden = state.capturing || state.finishing;
+  $('ai-stop').hidden = !state.capturing || state.finishing;
   $('ai-stop').disabled = state.stopping;
   $('capture-indicator').hidden = !state.capturing;
   $('capture-progress').textContent = state.processed ? `${state.processed} batch${state.processed === 1 ? '' : 'es'} written` : '';
@@ -437,6 +502,9 @@ async function startCapture({ fresh = false } = {}) {
   // Before the first capture of each video, say in plain words what is shared and with whom.
   if (!isDemoPage(state.video.pageUrl) && !(await chrome.storage.local.get(consentKey()))[consentKey()]) {
     $('consent-provider').textContent = providerName();
+    $('consent-thing').textContent = state.video.meeting ? 'meeting' : 'video';
+    $('consent-what').textContent = state.video.meeting
+      ? 'this meeting’s audio (everyone’s voices, including yours)' : 'this video’s audio and a few still frames';
     // The prompt offers the two common intervals; a 15 or 45 s choice from Settings leaves both unticked and is kept.
     for (const r of document.querySelectorAll('input[name="consent-batch"]')) r.checked = r.value === $('ai-batch').value;
     $('consent').hidden = false;
@@ -454,6 +522,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * my screenshots and other videos are untouched; answers still on their way from the old session are dropped.
  */
 async function restartFromZero(owner) {
+  if (state.video?.meeting) return replaceAiNotes(owner);
   try {
     await send({ type: 'tna:seek', t: 0, play: false });
     let t = Infinity;
@@ -466,11 +535,15 @@ async function restartFromZero(owner) {
     showAiError(`Couldn't restart this video at 00:00 (${err.message}). Your existing AI notes are kept.`);
     return false;
   }
+  return replaceAiNotes(owner);
+}
+
+async function replaceAiNotes(owner) {
   state.queue = state.queue.filter((q) => q.owner.videoKey !== owner.videoKey);
   let frames = [];
   await updateAi(owner, (doc) => {
     frames = doc.sections.map((s) => s.frame?.img).filter(Boolean);
-    Object.assign(doc, { sections: [], diagram: null, pausedAt: null, session: crypto.randomUUID() });
+    Object.assign(doc, { sections: [], diagram: null, summary: null, pausedAt: null, finishedAt: null, session: crypto.randomUUID() });
   });
   await forgetImages(frames);
   return true;
@@ -487,7 +560,7 @@ async function beginCapture({ fresh = false } = {}) {
     state.captureSession = session;
     state.capturing = true;
     state.processed = 0;
-    await updateAi(owner, (doc) => { doc.pausedAt = null; }, { session });
+    await updateAi(owner, (doc) => { doc.pausedAt = null; doc.finishedAt = null; }, { session });
     if (res.audioState === 'suspended') showAiError('Audio capture is waiting for the page: click the video once so its sound can be captured.');
   } catch (err) {
     showAiError(`Could not start: ${err.message}`);
@@ -496,9 +569,9 @@ async function beginCapture({ fresh = false } = {}) {
 }
 
 /**
- * "Pause notes" (reason 'stopped'): leaves the video alone, sends the partial batch once (the content script
- * flushes it before acknowledging), stops capturing and remembers where. Batches already queued are still
- * written, to their own video and session, even when the panel moves on to another video or tab.
+ * Ends capture: leaves the video alone and sends the partial batch once (the content script flushes it before
+ * acknowledging). "Pause notes" (reason 'stopped') also remembers where, for Resume. Batches already queued are
+ * still written, to their own video and session, even when the panel moves on to another video or tab.
  */
 async function stopCapture(reason = 'stopped') {
   if (!state.capturing) return;
@@ -515,35 +588,64 @@ async function stopCapture(reason = 'stopped') {
     if (Number.isFinite(at)) await updateAi(owner, (doc) => { doc.pausedAt = Math.round(at * 100) / 100; }, { session });
   }
   renderCapture();
-  if (reason === 'stopped') {
+}
+
+/**
+ * "Stop notes": ends capture (if on), waits until every batch is written (including ones waiting for a retry),
+ * then writes the process diagram (videos) or the meeting summary, and marks the notes finished. The notes are
+ * saved in this browser all along; Stop makes them complete. "Continue notes" can still add to them later.
+ */
+async function finishNotes() {
+  if (state.finishing || !state.video) return;
+  const owner = state.capturing ? state.captureOwner : videoMeta(state.video);
+  const session = state.capturing ? state.captureSession : state.ai.session;
+  state.finishing = true;
+  renderCapture();
+  try {
+    if (state.capturing) await stopCapture('finished');
     await drained(owner.videoKey);
+    await updateAi(owner, (doc) => { doc.pausedAt = null; doc.finishedAt = new Date().toISOString(); }, { session });
     // autoDiagram=0 keeps a run to audio/frame requests only (used by the approved live test).
-    if (params.get('autoDiagram') !== '0') await buildDiagram(owner, session);
+    if (params.get('autoDiagram') !== '0') {
+      if (owner.videoKey.startsWith('meet:')) await buildSummary(owner, session);
+      else await buildDiagram(owner, session);
+    }
+  } finally {
+    state.finishing = false;
+    renderCapture();
   }
 }
 
 /** Resolves when no batch of this video is waiting or being processed. */
 const drained = (videoKey) => new Promise((resolve) => {
-  const check = () => (state.processing === videoKey || state.queue.some((q) => q.owner.videoKey === videoKey) ? setTimeout(check, 200) : resolve());
+  const check = () => (state.processing === videoKey || state.queue.some((q) => q.owner.videoKey === videoKey) || retryWaiting.get(videoKey)
+    ? setTimeout(check, 200) : resolve());
   check();
 });
 
-/** The captured frame closest to a section's moment becomes its screenshot (already on this machine). */
+/**
+ * A section's screenshot (already on this machine): the frame the AI chose as showing the topic, or none when it
+ * found no such frame (a face, a meme, a transition...). Sections without a choice (an on-screen notice the
+ * safeguard restored) take the frame closest to their moment, where the notice is on screen.
+ */
 function frameForSection(section, frames) {
+  if (section.shot === null) return undefined;
+  if (section.shot) return frames.find((f) => Math.abs(f.t - section.shot.t) < 0.05);
   const target = Math.max(section.t, ...section.points.map((p) => p.t).filter(Number.isFinite));
   return [...frames].sort((a, b) => Math.abs(a.t - target) - Math.abs(b.t - target))[0];
 }
 
 /**
- * Keeps a section's frame at the video's own resolution (the AI only saw the light copy). If browser storage
- * is full it keeps the light copy instead, or no frame; notes already saved are never touched.
+ * Keeps a section's frame at the video's own resolution (the AI only saw the light copy), with the AI's line on
+ * what it shows. If browser storage is full it keeps the light copy instead, or no frame; notes already saved are
+ * never touched.
  */
-async function keepFrame(frame) {
+async function keepFrame(frame, caption) {
   if (!frame) return undefined;
   const saved = await saveImage([frame.full, frame]);
   if (!saved) showStorageNote('Browser storage is full: a frame screenshot could not be kept. Your notes are safe.');
   else if (saved.downgraded) showStorageNote('Browser storage is nearly full: a smaller frame screenshot was kept.');
-  return saved ? { t: frame.t, img: saved.img, w: saved.w, h: saved.h } : undefined;
+  return saved ? { t: frame.t, img: saved.img, w: saved.w, h: saved.h, ...(caption ? { caption } : {}) } : undefined;
 }
 
 function showStorageNote(message) {
@@ -553,7 +655,8 @@ function showStorageNote(message) {
 
 async function mergeSections(doc, incoming, frames) {
   const norm = (s) => s.toLowerCase().replace(/\W+/g, ' ').trim();
-  for (const s of incoming) {
+  for (const incomingSection of incoming) {
+    const { shot, ...s } = incomingSection;
     const same = doc.sections.find((m) => norm(m.heading) === norm(s.heading) && Math.abs(m.t - s.t) < 60);
     if (same) {
       // A topic that carries on from the previous batch: add only the new points.
@@ -561,17 +664,43 @@ async function mergeSections(doc, incoming, frames) {
       same.points.push(...s.points.filter((p) => !known.has(norm(p.text))));
       // A later batch sees more of the process, so its diagram replaces the earlier one.
       if (s.diagram) same.diagram = s.diagram;
+      // A topic that had no fitting picture yet gets the one this batch found.
+      if (!same.frame && shot) same.frame = await keepFrame(frameForSection(incomingSection, frames), shot.caption);
       continue;
     }
-    doc.sections.push({ id: crypto.randomUUID(), ...s, frame: await keepFrame(frameForSection(s, frames)) });
+    doc.sections.push({ id: crypto.randomUUID(), ...s, frame: await keepFrame(frameForSection(incomingSection, frames), shot?.caption) });
   }
   doc.sections.sort((a, b) => a.t - b.t);
+}
+
+// A batch Gemini could not take (busy, or a passing fault) is kept and tried again after these waits; the backend
+// has already retried it for about 20 s by then. ?retryWaitSec= shortens them in the automated tests.
+const BATCH_RETRY_WAITS_SEC = params.get('retryWaitSec') ? [Number(params.get('retryWaitSec')), Number(params.get('retryWaitSec'))] : [30, 90];
+const RETRYABLE = ['busy', 'unreachable', 'provider_error', 'bad_response'];
+const retryWaiting = new Map();    // videoKey -> batches waiting for a retry
+
+function retryLater(item, err) {
+  const tries = item.tries ?? 0;
+  const wait = BATCH_RETRY_WAITS_SEC[tries];
+  const span = `${fmt(item.segment.start)}–${fmt(item.segment.end)}`;
+  const ofVideo = item.owner.videoKey === state.video?.videoKey ? '' : ` of “${item.owner.lessonTitle}”`;
+  if (!RETRYABLE.includes(err.body?.error) || wait === undefined) return false;
+  retryWaiting.set(item.owner.videoKey, (retryWaiting.get(item.owner.videoKey) ?? 0) + 1);
+  showAiError(`${err.body?.error === 'busy' ? 'Gemini is busy right now' : 'Gemini could not take a batch'}: the notes for ${span}${ofVideo} `
+    + `will be tried again in ${wait} s. Notes so far are kept.`);
+  setTimeout(() => {
+    retryWaiting.set(item.owner.videoKey, retryWaiting.get(item.owner.videoKey) - 1);
+    state.queue.unshift({ ...item, tries: tries + 1 });
+    processQueue();
+  }, wait * 1000);
+  return true;
 }
 
 async function processQueue() {
   if (state.processing) return;
   while (state.queue.length) {
-    const { segment: captured, owner, session } = state.queue.shift();
+    const item = state.queue.shift();
+    const { segment: captured, owner, session } = item;
     // Only the light frames go to the AI; the full-resolution copies stay here for the notes.
     const frames = captured.frames;
     const segment = { ...captured, frames: frames.map(({ full, ...light }) => light) };
@@ -593,10 +722,15 @@ async function processQueue() {
         doc.generatedBy = res.generatedBy;
         await mergeSections(doc, res.sections, frames);
       }, { session });
-      if (owner.videoKey === state.captureOwner?.videoKey) state.processed++;
+      // The count belongs to the video on screen (YouTube may have autoplayed the next one meanwhile).
+      if (owner.videoKey === state.captureOwner?.videoKey && owner.videoKey === state.video?.videoKey) state.processed++;
       showAiError('');
     } catch (err) {
-      handleAiError(err, 'batch');
+      if (!retryLater(item, err)) {
+        const span = `${fmt(captured.start)}–${fmt(captured.end)}`;
+        const ofVideo = owner.videoKey === state.video?.videoKey ? '' : ` of “${owner.lessonTitle}”`;
+        handleAiError(err, `batch (${span}${ofVideo})`);
+      }
     }
   }
   state.processing = null;
@@ -631,6 +765,25 @@ function handleAiError(err, what) {
   } else {
     showAiError(`A ${what} could not be processed: ${err.message}`);
   }
+}
+
+/** The meeting summary (overview, decisions, action items, open questions), from the notes text only. */
+async function buildSummary(owner, session) {
+  const known = normalizeAi(await readKey(storageKey('ai', owner.videoKey)));
+  if (known.session !== session || !known.sections.length || !state.aiStatus?.ready) return;
+  $('capture-progress').textContent = 'Writing the meeting summary…';
+  try {
+    const res = await api.aiSummary({
+      pageUrl: owner.pageUrl,
+      title: owner.lessonTitle,
+      language: $('ai-language').value,
+      sections: known.sections.map(({ t, heading, points }) => ({ t, heading, points })),
+    });
+    await updateAi(owner, (doc) => { doc.summary = res.summary; }, { session });
+  } catch (err) {
+    handleAiError(err, 'summary');
+  }
+  renderCapture();
 }
 
 async function buildDiagram(owner, session) {
@@ -678,6 +831,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (state.capturing) state.captureEndedAt = Date.now();
     state.capturing = false;
     connect().then(renderCapture);
+    return false;
+  }
+  if (msg?.type === 'tna:ad-ended' && sender.tab?.id === state.tabId && sender.frameId === state.frameId && msg.video?.ok) {
+    // The panel connected during a YouTube ad: now show the video's real length (capture carries on as it was).
+    const hello = inLesson(msg.video, state.lms);
+    if (hello.videoKey === state.video?.videoKey) showTarget({ ...state.video, ...hello });
     return false;
   }
   if (msg?.type === 'tna:capture-stopped' && sender.tab?.id === state.tabId && sender.frameId === state.frameId) {
@@ -783,6 +942,7 @@ async function buildExportDoc() {
       .filter((n) => n.text?.trim() || n.shot),
     // Timestamps in exports link back to the video itself (e.g. YouTube &t=).
     source: v ? { url: v.sourceUrl, site: v.site } : null,
+    ...(v?.meeting ? { kind: 'meeting', summary: state.ai.summary ?? undefined } : {}),
   };
 }
 
@@ -874,7 +1034,18 @@ $('sign-out').addEventListener('click', async () => {
 });
 $('ai-start').addEventListener('click', startCapture);
 $('ai-stop').addEventListener('click', () => stopCapture('stopped'));
+$('ai-finish').addEventListener('click', finishNotes);
+const summarizeNow = async () => {
+  if (!state.video?.meeting) return;
+  const owner = videoMeta(state.video);
+  await buildSummary(owner, normalizeAi(await readKey(storageKey('ai', owner.videoKey))).session);
+};
+$('ai-summarize').addEventListener('click', summarizeNow);
+$('ai-summary').addEventListener('click', summarizeNow);
 $('ai-restart').addEventListener('click', () => {
+  $('restart-text').textContent = state.video?.meeting
+    ? 'Replace this meeting’s AI notes and summary and start again? Your own notes will be kept.'
+    : 'Replace this video’s AI notes and start again at 00:00? Your own notes and screenshots will be kept.';
   $('consent').hidden = true;
   $('restart-confirm').hidden = false;
   $('restart-no').focus();

@@ -62,8 +62,10 @@ export const CONFIG = ${JSON.stringify({ profile, backend: backendUrl.origin }, 
 
 // The manifest is generated per profile from extension/manifest.json.
 const manifest = JSON.parse(readFileSync(join(root, 'extension', 'manifest.json'), 'utf8'));
+manifest.version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const backendMatch = `${backendUrl.origin}/*`;
-const sites = ['https://www.youtube.com/*'];
+// YouTube, and Google Meet for meeting notes (audio only).
+const sites = ['https://www.youtube.com/*', 'https://meet.google.com/*'];
 // Demo Moodle pilot: exactly this LMS (its Moodle pages and their H5P frames), plus the YouTube players it embeds.
 // content.js stays inactive in an embedded player unless the page around it is this LMS.
 const LMS = 'https://lms.example.test/moodle/*';

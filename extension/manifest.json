@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CueNote",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "description": "Study notes beside the video while you watch, plus your own notes (the video pauses while you type).",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -13,11 +13,13 @@
   "host_permissions": [
     "http://127.0.0.1:4173/*",
     "https://www.youtube.com/*",
+    "https://meet.google.com/*",
     "https://www.youtube-nocookie.com/embed/*",
     "https://lms.example.test/moodle/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "action": {
     "default_title": "Open CueNote",
@@ -38,7 +40,8 @@
       "run_at": "document_idle",
       "matches": [
         "http://127.0.0.1:4173/*",
-        "https://www.youtube.com/*"
+        "https://www.youtube.com/*",
+        "https://meet.google.com/*"
       ]
     },
     {
@@ -72,6 +75,7 @@
       "matches": [
         "http://127.0.0.1:4173/*",
         "https://www.youtube.com/*",
+        "https://meet.google.com/*",
         "https://lms.example.test/*",
         "https://www.youtube-nocookie.com/*"
       ]

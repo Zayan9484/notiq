@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CueNote test meeting</title>
+<!-- Automated tests only: a stand-in meeting window (no real meeting, no real people). Three tiles with names, like
+     Google Meet or Teams; the tile of whoever "speaks" gets a highlighted outline, in turn every 4 seconds. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #202124; font: 600 15px "Segoe UI", sans-serif; color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; height: calc(100% - 16px); box-sizing: border-box; }
+  .tile { position: relative; border-radius: 10px; background: #3c4043; display: grid; place-items: center; outline: 4px solid transparent; outline-offset: -4px; }
+  .tile.speaking { outline-color: #8ab4f8; }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; }
+  .name { position: absolute; left: 10px; bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="tile" data-name="Taha Tariq"><div class="avatar" style="background:#7e57c2">T</div><span class="name">Taha Tariq</span></div>
+  <div class="tile" data-name="Zainab Ali"><div class="avatar" style="background:#00897b">Z</div><span class="name">Zainab Ali</span></div>
+  <div class="tile" data-name="You"><div class="avatar" style="background:#f4511e">Y</div><span class="name">You</span></div>
+</div>
+<script>
+  const tiles = [...document.querySelectorAll('.tile')].slice(0, 2);
+  let i = 0;
+  const turn = () => { tiles.forEach((t, k) => t.classList.toggle('speaking', k === i % tiles.length)); i++; };
+  turn();
+  setInterval(turn, 4000);
+</script>
+</body>
+</html>

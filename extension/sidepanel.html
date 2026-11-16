@@ -25,7 +25,7 @@
     <section id="settings" class="settings" aria-label="Settings" hidden>
       <label>Language
         <select id="ai-language">
-          <option>English</option><option>Urdu</option><option>Arabic</option><option>Hindi</option>
+          <option>English</option><option>Urdu</option><option>Roman Urdu</option><option>Hindi</option><option>Arabic</option>
           <option>Spanish</option><option>French</option><option>German</option><option>Chinese</option>
         </select>
       </label>
@@ -41,6 +41,9 @@
           <option value="30">30 s</option>
           <option value="45">45 s</option>
           <option value="60" selected>1 min</option>
+          <option value="120">2 min</option>
+          <option value="180">3 min</option>
+          <option value="300">5 min</option>
         </select>
       </label>
       <label class="check" title="Hover over the camera briefly to save one screenshot; move away and back for another">
@@ -57,8 +60,10 @@
     <section class="ai-row" aria-label="AI notes">
       <button id="ai-start" class="btn btn-start" type="button" disabled>Start AI notes</button>
       <span id="capture-indicator" class="rec" role="status" hidden><i></i>Recording</span>
-      <button id="ai-stop" class="btn btn-stop" type="button" hidden title="Stop taking AI notes for now; the video keeps playing">Pause notes</button>
+      <button id="ai-stop" class="btn btn-pause" type="button" hidden title="Take a break from AI notes; Resume notes carries on from there">Pause notes</button>
+      <button id="ai-finish" class="btn btn-stop" type="button" hidden title="Finish: the last part is written, then the notes are saved here and ready to export">Stop notes</button>
       <button id="ai-restart" class="link-btn small" type="button" hidden>New notes from start</button>
+      <button id="ai-summarize" class="link-btn small" type="button" hidden>Summarize meeting</button>
       <span class="shot-group">
         <span id="shot-feedback" class="shot-feedback small" role="status" hidden></span>
         <button id="shot" class="icon-btn shot-btn" type="button" title="Save a screenshot of the video (it keeps playing)" aria-label="Save a screenshot of the video" disabled>
@@ -68,14 +73,17 @@
     </section>
 
     <div id="consent" class="consent-card" role="alertdialog" aria-labelledby="consent-title" aria-describedby="consent-text" hidden>
-      <p id="consent-title"><strong>Share this video with the AI?</strong></p>
-      <p id="consent-text" class="small">To write notes, CueNote sends this video's audio and a few still frames to
+      <p id="consent-title"><strong>Share this <span id="consent-thing">video</span> with the AI?</strong></p>
+      <p id="consent-text" class="small">To write notes, CueNote sends <span id="consent-what">this video's audio and a few still frames</span> to
         <span id="consent-provider">the AI service</span>. The AI provider may use them to improve its AI.
         Don't use AI notes on confidential material.</p>
       <fieldset id="consent-batch" class="choice">
         <legend>Generate notes every</legend>
         <label><input type="radio" name="consent-batch" value="30">30 seconds</label>
         <label><input type="radio" name="consent-batch" value="60">1 minute</label>
+        <label><input type="radio" name="consent-batch" value="120">2 minutes</label>
+        <label><input type="radio" name="consent-batch" value="180">3 minutes</label>
+        <label><input type="radio" name="consent-batch" value="300">5 minutes</label>
       </fieldset>
       <div class="row">
         <button id="consent-yes" class="btn btn-start" type="button">Share and start</button>
@@ -106,6 +114,11 @@
       <span id="capture-progress" class="small muted" aria-live="polite"></span>
     </div>
     <p id="ai-label" class="ai-label small" hidden></p>
+    <section id="summary-card" class="summary-card" aria-label="Meeting summary" hidden>
+      <div class="summary-head"><strong>Meeting summary</strong>
+        <button id="ai-summary" class="link-btn small" type="button">Summarize again</button></div>
+      <div id="summary-body"></div>
+    </section>
 
     <div id="notes-doc" aria-live="polite"></div>
 

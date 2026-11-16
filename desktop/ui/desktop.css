@@ -1,0 +1,136 @@
+/* NOTIQ desktop (formerly Synora): the design system shared by its windows (home and notes, recording setup), in dark and light.
+   Dark follows the choice in Settings (dark by default) or Windows' own mode; the app sets prefers-color-scheme.
+   Loaded after /shared/notes.css, so the notes view takes these colours too. */
+:root {
+  color-scheme: light dark;
+  /* Light */
+  --bg: #F7F7F4; --surface: #FFFFFF; --elevated: #F1F0F6; --sunken: #EFEEEA;
+  --ink: #1B1C22; --muted: #6A6F7E; --faint: #9A9EAB;
+  --line: #E4E3E9; --line-strong: #CFCDD9;
+  --accent: #1B78D0; --accent-hover: #1769B8; --accent-ink: #FFFFFF; --accent-text: #1A6FC3;
+  --accent-soft: #E7F1FC; --accent-line: #B7D6F5; --blue: #3E86EC; --blue-soft: #E7F0FD;
+  --ok: #15803D; --ok-soft: #E8F6EE; --ok-line: #BCE3CB;
+  --warn: #9A5B00; --warn-soft: #FDF3E1; --danger: #D93644; --danger-soft: #FDECEE; --danger-line: #F3B8BE;
+  --diagram-bg: #FBFBFD; --shadow: 0 1px 2px rgba(20, 20, 40, .05), 0 8px 24px rgba(20, 20, 40, .06);
+  /* Aliases used by the shared notes view and older rules. */
+  --card: var(--surface); --soft: var(--elevated); --input-bg: var(--surface); --chip: var(--elevated);
+  --active-bg: var(--accent-soft); --active-line: var(--accent-line);
+  --radius: 12px; --radius-sm: 9px;
+  --font: "Inter", "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Inter", "Geist", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "Geist Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111318; --surface: #191C24; --elevated: #222633; --sunken: #0D0F13;
+    --ink: #F1F1F5; --muted: #9298A8; --faint: #6B7182;
+    --line: #262A35; --line-strong: #353A48;
+    --accent: #228DE8; --accent-hover: #3B9CEE; --accent-ink: #FFFFFF; --accent-text: #5DB0F4;
+    --accent-soft: #10233A; --accent-line: #1E4D7B; --blue: #579CF5; --blue-soft: #16243A;
+    --ok: #4ADE80; --ok-soft: #12261A; --ok-line: #24533A;
+    --warn: #F5B544; --warn-soft: #2C2412; --danger: #F2626E; --danger-soft: #2E1519; --danger-line: #6B2A31;
+    /* Diagrams keep a light panel in dark mode: Mermaid draws dark text and lines. */
+    --diagram-bg: #F4F4F8; --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .28);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
+button { font: 600 13.5px var(--font); cursor: pointer; color: inherit; }
+button:disabled { opacity: .45; cursor: default; }
+a { color: var(--accent-text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent-soft); }
+
+/* ---- Buttons ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm);
+  transition: background .15s ease, border-color .15s ease, color .15s ease; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--line-strong); background: var(--elevated); }
+.btn svg { flex: none; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-lg { height: 42px; padding: 0 20px; font-size: 14.5px; border-radius: 11px; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover:not(:disabled) { background: var(--elevated); border-color: transparent; color: var(--ink); }
+.btn-stop { color: var(--danger); border-color: var(--danger-line); }
+.btn-stop:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger-line); }
+.icon-btn { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; border-radius: var(--radius-sm);
+  border: 1px solid transparent; background: transparent; color: var(--muted); transition: background .15s ease, color .15s ease; }
+.icon-btn:hover { background: var(--elevated); color: var(--ink); }
+.icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: var(--elevated); color: var(--ink); }
+.link { border: 0; background: none; color: var(--accent-text); padding: 0; font-weight: 600; }
+.link:hover { text-decoration: underline; }
+
+/* ---- Text ---- */
+.small { font-size: 12.5px; color: var(--muted); }
+.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 0; }
+.error { color: var(--danger); }
+.note { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; }
+
+/* ---- Inputs ---- */
+input[type="text"], input[type="password"], select { font: 13.5px var(--font); height: 34px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 0 10px; background: var(--surface); color: var(--ink); transition: border-color .15s ease; }
+input[type="text"]:hover, input[type="password"]:hover, select:hover { border-color: var(--line-strong); }
+input[type="text"]:focus, input[type="password"]:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+input::placeholder { color: var(--faint); }
+/* A switch: a styled checkbox (the checkbox itself stays, for keyboard and screen readers). */
+input.switch { appearance: none; -webkit-appearance: none; width: 34px; height: 20px; border-radius: 999px; margin: 0; flex: none; position: relative; cursor: pointer;
+  background: var(--line-strong); transition: background .18s ease; }
+input.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .18s ease; }
+input.switch:checked { background: var(--accent); }
+input.switch:checked::after { transform: translateX(14px); }
+
+/* ---- Surfaces ---- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: var(--elevated); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.on { color: var(--ink); }
+.chip .led { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }
+.chip.on .led { background: var(--ok); }
+.chip.off { opacity: .7; }
+
+/* ---- Brand ---- */
+.brand { display: flex; align-items: center; gap: 11px; font: 650 15px var(--font-display); letter-spacing: -0.01em; }
+/* The NOTIQ wordmark: "NOTIQ" in Century Gothic as outlines (icons/notiq-wordmark.svg), in the theme's text colour. */
+.wordmark { display: inline-block; height: 12px; aspect-ratio: 378.58 / 79.3; background: currentColor; flex: none;
+  -webkit-mask: url("/desktop/icons/notiq-wordmark.svg") no-repeat center / contain; mask: url("/desktop/icons/notiq-wordmark.svg") no-repeat center / contain; }
+.brand img { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+
+.rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: pulse 1.4s ease-in-out infinite; flex: none; }
+@keyframes pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } * { transition: none !important; } }
+
+/* ---- Scrollbars ---- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- The notes view (shared with the extension; its own colours are replaced here) ---- */
+.timestamp { font: 600 11.5px/1 var(--mono); color: var(--accent-text); background: var(--accent-soft); border: 0; border-radius: 6px; padding: 6px 7px; height: fit-content; cursor: default; }
+.timestamp.learner { color: var(--ok); background: var(--ok-soft); }
+.tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--warn-soft); color: var(--warn); }
+.learner-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nd-frame-jump { cursor: default; }
+.nd-section { background: var(--surface); border-color: var(--line); border-radius: var(--radius); }
+.nd-section.active { background: var(--accent-soft); border-color: var(--accent-line); }
+.nd-section h3 { font-family: var(--font-display); }
+.nd-frame img { border-color: var(--line); border-radius: 8px; }
+.nd-frame-caption { color: var(--muted); }
+.nd-diagram { background: var(--diagram-bg); border-color: var(--line); color: #1b2430; }
+.nd-on-screen { background: linear-gradient(transparent 60%, var(--warn-soft) 60%); }
+.nd-learner { background: var(--ok-soft); border-color: var(--ok-line); border-left-color: var(--ok); }
+.nd-mine { color: var(--ok); }
+.nd-status { border-color: var(--line); color: var(--muted); }
+.nd-spinner { border-color: var(--line-strong); border-top-color: var(--accent); }
+.nd-countdown { background: var(--elevated); color: var(--ink); }
+.nd-speaker { color: var(--accent-text); }
+@media (prefers-color-scheme: dark) {
+  /* Each group keeps its own hue (STEPS blue, RULES amber…), lightened to read on a dark card. */
+  .nd-group { color: color-mix(in srgb, var(--group, #1d4ed8) 45%, #ffffff); }
+  .nd-updated { animation-name: nd-flash-dark; }
+  @keyframes nd-flash-dark { from { box-shadow: 0 0 0 3px var(--accent-line); } to { box-shadow: 0 0 0 0 transparent; } }
+}

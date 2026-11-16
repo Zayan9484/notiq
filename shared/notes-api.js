@@ -1,14 +1,15 @@
 // Client for the CueNote backend: lessons, demo notes, AI segments, exports and sign-in.
 // getToken (optional) supplies the employee session token for hosted backends.
 // Errors carry .status and .body; a network failure (server unreachable) has .offline = true.
-export function createNotesApi(baseUrl = '', { getToken = async () => null } = {}) {
+// appName: how the app is named in messages (the desktop app is NOTIQ).
+export function createNotesApi(baseUrl = '', { getToken = async () => null, appName = 'CueNote' } = {}) {
   async function request(path, init = {}) {
     const token = await getToken();
     const headers = { ...(init.headers ?? {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
     try {
       return await fetch(baseUrl + path, { ...init, headers });
     } catch (err) {
-      throw Object.assign(new Error('Cannot reach the CueNote server.'), { offline: true, cause: err });
+      throw Object.assign(new Error(`Cannot reach the ${appName} server.`), { offline: true, cause: err });
     }
   }
   async function json(res) {
@@ -30,6 +31,7 @@ export function createNotesApi(baseUrl = '', { getToken = async () => null } = {
     aiStatus: () => getJson('/api/ai/status'),
     aiSegment: (payload) => postJson('/api/ai/segment', payload),
     aiDiagram: (payload) => postJson('/api/ai/diagram', payload),
+    aiSummary: (payload) => postJson('/api/ai/summary', payload),
     async exportNotes(doc, format) {
       const res = await request(`/api/export/${format}`, {
         method: 'POST',

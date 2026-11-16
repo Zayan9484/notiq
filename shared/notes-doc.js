@@ -66,6 +66,8 @@ export function createNotesDocView(container, { onSeek, frameFor = null, imageFo
     const ul = el('ul', 'nd-points');
     for (const p of points) {
       const li = el('li', `nd-point${p.onScreen ? ' nd-on-screen' : ''}`);
+      // Meetings: who said it, before the note.
+      if (p.speaker) li.append(el('strong', 'nd-speaker', `${p.speaker}: `));
       const text = el('span', 'nd-text', p.text);
       spans.push(text);
       li.append(text);
@@ -106,6 +108,11 @@ export function createNotesDocView(container, { onSeek, frameFor = null, imageFo
     jump.addEventListener('click', () => onSeek(frameT));
     jump.append(img);
     fig.append(jump);
+    // The AI's line on what the picture shows for this topic.
+    if (s.frame?.caption) {
+      img.alt = s.frame.caption;
+      fig.append(el('figcaption', 'nd-frame-caption', s.frame.caption));
+    }
     const src = s.frame?.src ?? frames.get(s.id);
     if (src) img.src = src;
     else fig.hidden = true;
@@ -192,7 +199,7 @@ export function createNotesDocView(container, { onSeek, frameFor = null, imageFo
     let added = false;
     const items = [];
     // sig changes when a section's content changes, so continued sections are redrawn.
-    const sectionSig = (s) => JSON.stringify([s.heading, s.points, s.frame?.t ?? null, s.diagram ?? null]);
+    const sectionSig = (s) => JSON.stringify([s.heading, s.points, s.frame?.t ?? null, s.frame?.caption ?? null, s.diagram ?? null]);
     if (filter !== 'mine') for (const s of sections) items.push({ key: `s:${s.id}`, t: s.t, order: 0, sig: sectionSig(s), make: (anim) => sectionNode(s, anim) });
     if (filter !== 'ai') for (const n of learnerNotes) items.push({ key: `l:${n.id}`, t: n.t, order: 1, sig: `${n.text}|${n.shot?.img ?? ''}`, make: () => learnerNode(n) });
     items.sort((a, b) => a.t - b.t || a.order - b.order);

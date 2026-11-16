@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOTIQ for Windows</title>
+<style>
+  :root { --bg: #F6F7F9; --surface: #FFFFFF; --ink: #16202E; --muted: #5F6878; --line: #E2E6EC; --accent: #1B78D0; --accent-soft: #E7F1FC;
+    --warn: #8A4A06; --warn-soft: #FFF2E0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0E121A; --surface: #161B25; --ink: #EEF1F6; --muted: #98A1B2; --line: #252C39; --accent: #5DB0F4; --accent-soft: #10233A;
+      --warn: #F5B544; --warn-soft: #2C2412; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.6 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 56px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .brand svg { width: 48px; height: 48px; flex: none; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); margin: 0 0 28px; font-size: 16.5px; }
+  h2 { font-size: 18px; margin: 32px 0 10px; letter-spacing: -0.01em; }
+  ol, ul { padding-left: 22px; } li { margin: 6px 0; }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 14px 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+  .cols h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 0 4px; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; font-size: 13.5px; }
+  b { font-weight: 650; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 800 800" aria-hidden="true">
+      <defs>
+        <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172030"/><stop offset="1" stop-color="#0A0E16"/></linearGradient>
+        <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55"><stop offset="0" stop-color="#228DE8" stop-opacity="0.16"/><stop offset="1" stop-color="#228DE8" stop-opacity="0"/></radialGradient>
+        <g id="half" fill="none" stroke="#2B97EE" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M506.5 264.5L506.5 473.5L324.6 291.6A45.8 45.8 0 0 0 259.9 356.4L363.6 460.1"/>
+          <circle cx="506.5" cy="247" r="17.5" stroke-width="18"/>
+          <circle cx="376" cy="472.5" r="17.5" stroke-width="18"/>
+        </g>
+      </defs>
+      <rect x="24" y="24" width="752" height="752" rx="168" fill="url(#tile)"/>
+      <rect x="24" y="24" width="752" height="752" rx="168" fill="url(#glow)"/>
+      <g transform="translate(400 400) scale(1.3) translate(-399.75 -399.75)">
+        <use href="#half"/>
+        <use href="#half" transform="rotate(180 399.75 399.75)"/>
+      </g>
+    </svg>
+    <h1>NOTIQ for Windows</h1>
+  </div>
+  <p class="lead">See where your time on this PC goes, and get AI notes for any meeting or video: Microsoft Teams, Google Meet, Zoom, YouTube in any browser, a course or a demo. No browser extension needed. NOTIQ was called Synora (and CueNote before that); your saved notes carry over.</p>
+
+  <h2>Install</h2>
+  <ol>
+    <li>If <b>Synora</b> (this app's earlier name) is running, quit it first: right-click its icon by the clock &rsaquo; <b>Quit Synora</b>. Your saved notes and settings move to NOTIQ.</li>
+    <li>Double-click <b>NOTIQ.exe</b>. If Windows SmartScreen says it protected your PC, choose <b>More info</b> &rsaquo; <b>Run anyway</b>: this test version is not code-signed.</li>
+    <li>NOTIQ installs itself for you (no administrator rights needed), adds <b>NOTIQ</b> to your Desktop and Start menu and to <b>Settings &rsaquo; Apps</b>, and starts with Windows from now on. You can delete the unzipped folder afterwards.</li>
+    <li>If <b>Activity Recorder</b> is installed, NOTIQ replaces it: Activity Recorder is uninstalled and its records and reports move into NOTIQ. Turn activity insights on in NOTIQ to carry on recording.</li>
+    <li>For AI notes, paste your <b>Gemini API key</b> when NOTIQ asks (create one at <code>aistudio.google.com/apikey</code>), unless your copy came with one.</li>
+  </ol>
+
+  <h2>Activity insights</h2>
+  <p>Off until you turn them on: open the <b>Activity</b> tab and press <b>Turn on activity insights</b> (or Settings &rsaquo; Activity insights). While they are on, <b>Activity on</b> shows at the top of NOTIQ. Everything stays on this PC.</p>
+  <div class="card cols">
+    <div>
+      <h3>Recorded</h3>
+      <ul>
+        <li>Which program is in front, and for how long.</li>
+        <li>Websites in Chrome and Edge (all profiles): only the site's address and the time, from the browsers' own history.</li>
+        <li>Idle time (no keyboard or mouse use for 2 minutes), lock, sleep and wake.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Never recorded</h3>
+      <ul>
+        <li>Keystrokes, passwords or anything you type.</li>
+        <li>Page titles, full web addresses or searches; the contents of pages, documents, email, chats or messages.</li>
+        <li>Screenshots, the microphone or the camera; private (InPrivate or Incognito) browsing.</li>
+      </ul>
+    </div>
+  </div>
+  <ul>
+    <li>The <b>Activity</b> tab shows today: active and idle time, programs and websites. <b>Create today's report</b> makes a PDF; NOTIQ also makes one every day at 18:00, a complete one after midnight, and one when you quit it.</li>
+    <li>Reports and records are kept in <code>%LOCALAPPDATA%\NOTIQ\activity</code> (records for 30 days, reports for 90). Turn insights off at any time in Settings: nothing more is recorded.</li>
+    <li>On a company-managed PC, your organisation may have turned recording on: NOTIQ then shows a notice and <b>Activity recorded</b>, and the records are kept for your organisation rather than shown here.</li>
+  </ul>
+
+  <h2>Capture a session (AI notes)</h2>
+  <div class="card">
+    <ol>
+      <li>Open the meeting or video first.</li>
+      <li>Click <b>Start capturing</b> in NOTIQ, the round <b>NOTIQ button</b> that floats on your screen (drag it anywhere), or the NOTIQ icon by the clock.</li>
+      <li>Choose <b>Meeting</b> or <b>Video / Screen</b>, then the window (Teams, the browser…) or a whole screen. For meetings your microphone is included, so your own voice is in the notes. Less common options are under <b>Advanced settings</b>.</li>
+      <li>Click <b>Start recording</b>. NOTIQ shows the time, what it is recording, and when the next notes come; the floating button has <b>Pause</b> and <b>Stop</b> too.</li>
+      <li><b>Stop</b> writes the last part, then a <b>meeting summary</b> (decisions, action items, open questions, who said what) or a <b>process diagram</b>. Everything is saved on your PC under <b>Recent sessions</b>; export to <b>Word</b>, <b>PDF</b> or <b>Markdown</b>.</li>
+    </ol>
+  </div>
+
+  <h2>Who said what (meetings)</h2>
+  <ul>
+    <li>Put your name in <b>Your name</b> and leave <b>See who is speaking</b> on. NOTIQ then looks at the meeting window every few seconds: it reads the names on the participants' tiles and sees whose tile lights up as they speak (Google Meet and Teams both do this). Your own voice is recognised from your microphone.</li>
+    <li>Every note says who said it, and the meeting summary ends with <b>Who said what</b>: each person's contribution and main points.</li>
+    <li>Keep the meeting window visible (not minimized or covered) with the people's tiles showing. While someone shares their screen the tiles are often hidden, so NOTIQ goes by voice and names said aloud; people it cannot name are "Speaker 1", "Speaker 2".</li>
+    <li>People can speak Urdu, Roman Urdu or English (mixed is fine); the notes are written in English (Settings &rsaquo; Notes in).</li>
+  </ul>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>NOTIQ hears what your PC plays, so keep other sound (music, other videos) off while it takes notes.</li>
+    <li>Windows cannot record a minimized window. For video notes, keep the window visible: a browser stops drawing a covered window, so its screenshots would be blank (the sound is recorded either way). For a meeting without "See who is speaking" only the sound is used, so it can be behind other windows.</li>
+    <li>For video notes, screenshots show <b>just the video</b>, without the browser bars, the page, comments or the list beside it (Advanced settings &rsaquo; "Screenshots of just the video", on by default). NOTIQ finds the video by what keeps moving, so it needs a few seconds after you start; in full screen, or when it is not sure (for example just after you switch tabs), it takes the whole window.</li>
+    <li>Meeting notes use only the sound, so they work even on PCs where Windows will not let apps record the screen. If Windows refuses to record a window for video notes, NOTIQ says so and takes the notes from the sound, without screenshots.</li>
+    <li>Dark is the default look; switch to light with the sun button at the top, or choose in <b>Settings</b> &rsaquo; <b>Appearance</b>.</li>
+    <li>Something not working? Click <b>Settings</b> &rsaquo; <b>Open the diagnostics log</b> and send <code>notiq.log</code> to whoever supports NOTIQ. It holds the Windows version, the graphics card and any recording problems, never your notes, sound or activity.</li>
+    <li>Closing the NOTIQ window does not stop it. To quit, right-click its icon by the clock &rsaquo; <b>Quit NOTIQ</b> (with activity insights on, today's report is saved first).</li>
+  </ul>
+
+  <h2>Uninstall</h2>
+  <p>Open <b>Settings &rsaquo; Apps &rsaquo; Installed apps</b>, find <b>NOTIQ</b> and choose <b>Uninstall</b>. NOTIQ asks whether to keep your notes, settings and activity records (to use them again if you reinstall) or delete them. It closes NOTIQ first if it is running.</p>
+
+  <h2>Before real client meetings</h2>
+  <p class="note">NOTIQ sends the meeting's sound (everyone's voices) to Google Gemini to write the notes. A free Gemini key lets Google use what is sent to improve its products: use it for tests only. For client meetings, use a paid or company-approved key, and tell everyone in the meeting that notes are being taken. Activity insights never send anything anywhere.</p>
+</main>
+</body>
+</html>

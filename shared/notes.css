@@ -7,6 +7,7 @@
 @media (prefers-reduced-motion: reduce) { .nd-updated { animation: none; } }
 .nd-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 0 0 8px; font-size: 15px; }
 .nd-frame { margin: 0 0 8px; }
+.nd-frame-caption { margin: 4px 0 0; font-size: 12px; font-style: italic; color: var(--muted, #5b6675); }
 .nd-frame-jump { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 /* Frames keep the video's own aspect ratio (no cropping). */
 .nd-frame img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line, #d5dbe3); background: #0f1b2d; }

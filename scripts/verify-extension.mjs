@@ -246,9 +246,9 @@ try {
   check('my notes sit in video order among AI sections', docOrder.slice(0, 4).join(',') === 'mine,ai,mine,ai', docOrder.join(','));
   writeFileSync(join(out, '03-panel-ai-capturing.png'), await panel.screenshot());
 
-  await click('ai-stop');
+  await click('ai-finish');
   await panel.waitFor(`!document.getElementById('capture-indicator').checkVisibility() && document.querySelector('#diagram svg .node')`, 30000);
-  check('Stop ends capture in the panel and removes the page badge', !(await page.eval(`!!document.querySelector('[data-tna-badge]')`)));
+  check('Stop notes ends capture in the panel and removes the page badge', !(await page.eval(`!!document.querySelector('[data-tna-badge]')`)));
   const afterStop = fake.requests.filter((r) => r.kind === 'segment').length;
   // Keep the video playing well before its end, so a segment would be due if capture were still on.
   await page.eval(`new Promise((r) => { const v = document.getElementById('video'); v.addEventListener('seeked', r, { once: true }); v.currentTime = 2; }).then(() => document.getElementById('video').play())`);

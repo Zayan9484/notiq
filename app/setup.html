@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add CueNote to Chrome</title>
+<style>
+  :root { --ink: #1b2430; --muted: #5b6675; --line: #d5dbe3; --accent: #2563eb; --ok: #15803d; --okbg: #ecfdf3; --bg: #f6f8fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px 28px 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  h1 img { width: 28px; height: 28px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  ol { padding: 0; margin: 0; list-style: none; counter-reset: step; }
+  li { counter-increment: step; position: relative; padding: 0 0 18px 44px; }
+  li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; }
+  .copy-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  code { flex: 1 1 260px; background: #f1f4f8; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: 13px Consolas, monospace; word-break: break-all; }
+  button { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 14px; font: 600 14px "Segoe UI", sans-serif; cursor: pointer; }
+  button.copied { background: var(--ok); border-color: var(--ok); }
+  .done { display: none; background: var(--okbg); border: 1px solid #a7f3d0; color: var(--ok); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; font-weight: 600; }
+  .installed .done { display: block; }
+  .installed ol { opacity: .55; }
+  .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1><img src="/icons/cuenote-48.png" alt="">Add CueNote to this Chrome</h1>
+    <p class="lead">One time only. After this, CueNote is in this Chrome every time you open it, next to YouTube videos, Moodle lessons and Google Meet. New versions arrive by themselves.</p>
+    <p class="done" id="done">CueNote is in this Chrome ✓ Click the puzzle-piece icon at the top right and pin CueNote, then click its icon on a video.</p>
+    <ol>
+      <li><b>Open Chrome's extensions page.</b> Copy this, paste it into the address bar at the top and press Enter.
+        <div class="copy-row"><code id="ext-url">chrome://extensions</code><button type="button" data-copy="ext-url">Copy</button></div></li>
+      <li><b>Turn on "Developer mode"</b> with the switch at the top right of that page.</li>
+      <li><b>Click "Load unpacked"</b> at the top left. In the window that opens, paste this into the folder box and click <b>Select Folder</b>.
+        <div class="copy-row"><code id="ext-dir">Loading…</code><button type="button" data-copy="ext-dir">Copy</button></div>
+        <p class="note">This is where CueNote is kept on this PC. Don't move or delete it.</p></li>
+      <li><b>Come back to this tab.</b> It turns green when CueNote is in this Chrome.</li>
+    </ol>
+  </div>
+</main>
+<script>
+  fetch('/api/setup-info').then((r) => r.json()).then((info) => { document.getElementById('ext-dir').textContent = info.extensionDir; })
+    .catch(() => { document.getElementById('ext-dir').textContent = 'Start CueNote first, then reload this page.'; });
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    b.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
+      b.textContent = 'Copied';
+      b.classList.add('copied');
+      setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('copied'); }, 1600);
+    });
+  }
+  // CueNote marks this page when it runs in this Chrome (it is added to open tabs as soon as it is loaded).
+  const check = () => document.body.classList.toggle('installed', !!document.documentElement.dataset.cuenoteInstalled);
+  check();
+  setInterval(check, 700);
+</script>
+</body>
+</html>

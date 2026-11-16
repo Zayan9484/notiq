@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CueNote test source</title>
+<!-- Shown during CueNote's automated tests only; it closes by itself when the test ends. -->
+<!-- A video page like YouTube's: a header, the video, a list beside it and text under it, so the test can check that
+     screenshots are cropped to just the video. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #f1f3f6; font: 13px/1.4 "Segoe UI", sans-serif; color: #2a3340; overflow: hidden; }
+  header { height: 36px; background: #fff; border-bottom: 1px solid #d8dde4; display: flex; align-items: center; padding: 0 16px; font-weight: 600; }
+  main { display: flex; gap: 16px; padding: 16px; }
+  .player { width: 384px; flex: none; }
+  video { width: 384px; height: 216px; display: block; background: #000; }
+  h1 { font-size: 15px; margin: 10px 0 4px; }
+  aside { flex: 1; display: grid; gap: 10px; align-content: start; }
+  .item { display: flex; gap: 8px; } .thumb { width: 72px; height: 40px; background: #c9d2de; border-radius: 4px; flex: none; }
+</style>
+</head>
+<body>
+<header>Video site · test page</header>
+<main>
+  <div class="player">
+    <!-- Automated tests only: the window CueNote records instead of anything real on the PC (muted; the test plays its sound inside CueNote). -->
+    <video src="/generated/demo-lesson/lesson.webm" autoplay muted loop playsinline></video>
+    <h1>Requesting a Loaner Laptop</h1>
+    <p>A short demo lesson. The page around the video stays still.</p>
+  </div>
+  <aside>
+    <div class="item"><div class="thumb"></div><div>Next video one<br>Channel</div></div>
+    <div class="item"><div class="thumb"></div><div>Next video two<br>Channel</div></div>
+    <div class="item"><div class="thumb"></div><div>Next video three<br>Channel</div></div>
+    <div class="item"><div class="thumb"></div><div>Next video four<br>Channel</div></div>
+  </aside>
+</main>
+</body>
+</html>

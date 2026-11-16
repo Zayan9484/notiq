@@ -1,0 +1,16 @@
+{
+  "gapSec": 10,
+  "idleAfterSec": 120,
+  "maxIntervalSec": 300,
+  "historyFirstAfterSec": 20,
+  "historyEverySec": 60,
+  "statusEverySec": 60,
+  "pruneEveryHours": 6,
+  "retentionDays": 30,
+  "reportAt": "18:00",
+  "reportFirstAfterSec": 120,
+  "reportCheckEverySec": 60,
+  "reportCatchUpDays": 14,
+  "reportRetryAfterMin": 30,
+  "reportRetentionDays": 90
+}

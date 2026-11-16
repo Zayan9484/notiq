@@ -1,0 +1,37 @@
+/* NOTIQ's Activity view (desktop/ui/activity.js): uses the design tokens of desktop.css, in dark and light. */
+.activity-chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 550 12.5px var(--font); cursor: pointer; }
+.activity-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.activity-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+#activity { max-width: 980px; }
+.act-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.act-head h1 { margin: 0; font-size: 26px; }
+.act-head .small { margin: 4px 0 0; }
+.act-actions { display: flex; gap: 8px; }
+.act-problem { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-size: 13px; }
+.act-notice h2, .act-managed h2 { margin: 0 0 8px; font-size: 18px; }
+.act-notice p, .act-managed p { color: var(--muted); }
+.act-notice ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+.act-notice li { margin: 3px 0; }
+.act-notice h3, #act-today h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 600; }
+.act-notice-actions { margin-top: 14px; display: flex; gap: 8px; }
+.act-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.act-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.act-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; }
+.act-tile .k { color: var(--faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.act-tile b { font-size: 22px; font-weight: 650; font-family: var(--font-display); }
+.act-list { display: grid; gap: 2px; }
+.act-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.act-row:last-child { border-bottom: none; }
+.act-row .name { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-row .meta { color: var(--muted); font-size: 12.5px; text-align: right; white-space: nowrap; }
+.act-row .sub { grid-column: 1 / 3; color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-row .bar { grid-column: 1 / 3; height: 4px; border-radius: 3px; background: var(--elevated); overflow: hidden; }
+.act-row .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.act-empty { color: var(--faint); font-size: 13px; padding: 6px 0; }
+@media (max-width: 860px) { .act-cols { grid-template-columns: 1fr; } .act-tiles { grid-template-columns: repeat(2, 1fr); } }
+/* Panels: room inside the card (the shared .card has none) */
+#activity section.card, .act-notice, .act-managed { padding: 18px 20px; }
+#act-today > section.card { margin-top: 0; }
+#act-today .act-list .act-row:first-child { padding-top: 2px; }
+@media (max-width: 760px) { .act-cols { grid-template-columns: 1fr; } .act-tiles { grid-template-columns: repeat(2, 1fr); } }

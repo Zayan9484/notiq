@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 800" role="img" aria-label="NOTIQ">
+  <!-- The NOTIQ app icon: the mark of notiq-mark.svg (same geometry, from the supplied reference) on a dark rounded
+       tile (deep blue-black, a soft top light and a faint edge), scaled so the mark fills about 60 % of the tile.
+       Used for 40 px and larger; notiq-app-small.svg is the bolder version for 32 px and under. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#172030"/>
+      <stop offset="1" stop-color="#0A0E16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#228DE8" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#228DE8" stop-opacity="0"/>
+    </radialGradient>
+    <g id="half" fill="none" stroke="#2B97EE" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M506.5 264.5L506.5 473.5L324.6 291.6A45.8 45.8 0 0 0 259.9 356.4L363.6 460.1"/>
+      <circle cx="506.5" cy="247" r="17.5" stroke-width="18"/>
+      <circle cx="376" cy="472.5" r="17.5" stroke-width="18"/>
+    </g>
+  </defs>
+  <rect x="24" y="24" width="752" height="752" rx="168" fill="url(#tile)"/>
+  <rect x="24" y="24" width="752" height="752" rx="168" fill="url(#glow)"/>
+  <rect x="24.75" y="24.75" width="750.5" height="750.5" rx="167.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g transform="translate(400 400) scale(1.3) translate(-399.75 -399.75)">
+    <use xlink:href="#half" href="#half"/>
+    <use xlink:href="#half" href="#half" transform="rotate(180 399.75 399.75)"/>
+  </g>
+</svg>

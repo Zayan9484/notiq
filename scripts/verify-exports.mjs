@@ -143,6 +143,20 @@ check('Word shows colored group headings with clickable point timestamps, and ke
   && gXml.includes('watch?v=grp123&amp;t=14s') && /word\/media\/image\d\.png/.test(gXml) && gXml.includes('Screenshot only') && gXml.includes('Diagram only')
   && gPdfText.includes('Screenshot only') && gPdfText.includes('Diagram only'));
 
+// Big notes (desktop app, full-size screenshots): the PDF page is far over 2 MB. It used to be opened as a data: URL,
+// which Chrome refuses over 2 MB, so "Preparing PDF…" never ended (0.9.1). It must finish, quickly, with every picture.
+const bigDoc = validateNotesDocument({
+  lessonId: 'big', title: 'Big', kind: 'recording', recordedFrom: 'a browser window', generatedBy: { provider: 'gemini', simulated: false, label: 'x' },
+  sections: Array.from({ length: 30 }, (_, i) => ({ id: `b${i}`, t: i * 30, heading: `Part ${i + 1}`, points: [{ text: `Point ${i + 1}.`, t: i * 30 }], frame: { t: i * 30, src: poster } })),
+});
+const bigStarted = Date.now();
+const bigPdf = await exportNotes(bigDoc, 'pdf', { appUrl: 'http://127.0.0.1:4173/' }).catch((err) => ({ error: err.message }));
+const bigSeconds = (Date.now() - bigStarted) / 1000;
+const bigImages = bigPdf.data ? (bigPdf.data.toString('latin1').match(/\/Subtype\s*\/Image/g) ?? []).length : 0;
+check('a PDF of big notes (page over 2 MB with 30 screenshots) finishes quickly with every picture',
+  !!bigPdf.data && bigImages >= 1 && bigSeconds < 60 && poster.length * 30 > 2_100_000,
+  bigPdf.error ?? `${(poster.length * 30 / 1e6).toFixed(1)} MB of pictures, ${bigImages} image objects, ${bigSeconds.toFixed(1)} s`);
+
 console.log(`\nRendered pages: ${[...word.renders, ...pdf.renders].map((p) => p.replace(root, '.')).join(', ')}`);
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} export checks passed.`);

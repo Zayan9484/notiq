@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOTIQ button</title>
+<style>
+  :root { color-scheme: light dark; --pill: #ffffff; --pill-ink: #1b1c22; --pill-line: #e4e3e9; --hover: #8b75f5; --rec: #e5484d; --shadow: rgba(20, 20, 40, .22); }
+  @media (prefers-color-scheme: dark) { :root { --pill: #191c24; --pill-ink: #f1f1f5; --pill-line: #2c3140; --shadow: rgba(0, 0, 0, .55); } }
+  html, body { margin: 0; background: transparent; overflow: hidden; font: 600 13px "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; }
+  .wrap { height: 64px; display: flex; align-items: center; padding: 6px; }
+  /* The NOTIQ app icon is the button. */
+  #main { width: 52px; height: 52px; border-radius: 14px; border: 0; padding: 0; background: none; box-shadow: 0 2px 10px var(--shadow);
+    cursor: pointer; flex: none; position: relative; z-index: 1; }
+  #main img { width: 52px; height: 52px; display: block; pointer-events: none; }
+  #main:hover { box-shadow: 0 0 0 2px var(--hover), 0 2px 12px var(--shadow); }
+  .recording #main { box-shadow: 0 0 0 2.5px var(--rec), 0 2px 10px var(--shadow); }
+  .pill { display: none; align-items: center; gap: 6px; margin-left: -10px; padding: 0 8px 0 18px; height: 40px; background: var(--pill); border-radius: 0 20px 20px 0;
+    box-shadow: 0 2px 10px var(--shadow); color: var(--pill-ink); border: 1px solid var(--pill-line); border-left: 0; }
+  .recording .pill, .finishing .pill { display: flex; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); animation: pulse 1.4s ease-in-out infinite; }
+  .paused .dot { background: #94a3b8; animation: none; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+  #time { min-width: 44px; font: 600 13px "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .pill button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--pill-line); background: var(--pill); color: var(--pill-ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .pill button:hover { border-color: var(--hover); }
+  #stop { border-color: color-mix(in srgb, var(--rec) 55%, var(--pill-line)); }
+  .finishing .pill button { display: none; }
+  svg .ink { fill: currentColor; } svg .ink-stroke { stroke: currentColor; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <button id="main" type="button" title="NOTIQ: click to start capturing a window or meeting (drag to move)" aria-label="NOTIQ">
+    <img src="/desktop/icons/app-128.png" alt="">
+  </button>
+  <div class="pill" role="status">
+    <span class="dot"></span><span id="time">00:00</span>
+    <button id="pause" type="button" title="Pause notes" aria-label="Pause notes">
+      <svg width="12" height="12" viewBox="0 0 12 12"><path id="pause-icon" class="ink" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
+    <button id="stop" type="button" title="Stop notes: the last part is written, then the notes are saved" aria-label="Stop notes">
+      <svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" fill="#e5484d"/></svg></button>
+    <button id="show" type="button" title="Show the notes" aria-label="Show the notes">
+      <svg width="14" height="14" viewBox="0 0 14 14"><path class="ink-stroke" d="M3 3h8M3 7h8M3 11h5" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<script src="bubble.js"></script>
+</body>
+</html>

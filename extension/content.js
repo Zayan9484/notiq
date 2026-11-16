@@ -5,7 +5,15 @@
 // also runs in that player's frame (it is the frame the panel controls) and in the lesson page (which names the
 // activity the notes belong to).
 (() => {
-  if (window.__tnaContent) return;
+  // Runs once per frame. A copy left behind in an open tab when CueNote was updated or reloaded is no longer
+  // connected to CueNote (chrome.runtime.id is gone): it does not count, and this copy takes over.
+  const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
+  if (typeof window.__tnaContent === 'function' && window.__tnaContent()) return;
+  // The one-time setup page of the local CueNote server (plain http, only the developer build runs there) shows
+  // whether CueNote is in this Chrome.
+  if (location.protocol === 'http:' && location.pathname === '/setup') {
+    document.documentElement.dataset.cuenoteInstalled = chrome.runtime.getManifest().version;
+  }
 
   // LMS origins CueNote works in, and how they are named in the panel (keep in step with the manifest's LMS match).
   const LMS_SITES = { 'https://lms.example.test': 'Demo Moodle' };
@@ -13,16 +21,20 @@
   const isEmbed = isYouTube && location.pathname.startsWith('/embed/');
   // A YouTube player embedded anywhere other than the LMS is left alone.
   if (isEmbed && ![...(location.ancestorOrigins ?? [])].some((origin) => LMS_SITES[origin])) return;
-  window.__tnaContent = true;
+  window.__tnaContent = alive;
   // H5P frames written into about:blank share the lesson page's origin.
   const lmsSite = LMS_SITES[location.origin] ?? null;
+  // Google Meet: meeting notes from audio only (see "Meeting notes" below).
+  const isMeet = location.hostname === 'meet.google.com';
+  const meetCode = () => (isMeet ? /^\/([a-z]{3}-[a-z]{4}-[a-z]{3})(?:$|[/?#])/.exec(location.pathname + '/')?.[1] ?? null : null);
 
   const DEFAULT_SEGMENT_SEC = 60;
   const FRAME_CHECK_MS = 1000;
   const FRAME_CHANGE_THRESHOLD = 6;     // mean absolute difference (0-255) on a 32x18 thumbnail
   const TARGET_RATE = 16000;
   let segmentSec = DEFAULT_SEGMENT_SEC;
-  const maxFrames = () => (segmentSec <= 20 ? 4 : 6);
+  // Longer batches keep more frames (up to 12 for 5 minutes), so slides are not missed.
+  const maxFrames = () => (segmentSec <= 20 ? 4 : segmentSec <= 60 ? 6 : segmentSec <= 180 ? 10 : 12);
   // Keep at least one frame every few seconds even if nothing changed.
   const frameMaxGap = () => Math.max(4, segmentSec / maxFrames());
 
@@ -32,6 +44,7 @@
   const isAd = () => isYouTube && !!document.querySelector('.html5-video-player.ad-showing');
 
   function findVideo() {
+    if (isMeet) return null;   // participant tiles are not a video to take notes on; see meeting notes
     if (isYouTube) {
       const main = document.querySelector('#movie_player video.html5-main-video, #movie_player video');
       return main && youTubeId() ? main : null;
@@ -50,9 +63,14 @@
     return `${location.origin}${location.pathname}|${srcPath}`;
   }
 
-  const pageTitle = () => (isYouTube
-    ? (document.querySelector('#title h1, h1.ytd-watch-metadata, .ytp-title-link')?.textContent?.trim() || document.title.replace(/ - YouTube$/, ''))
-    : (document.querySelector('h1')?.textContent?.trim() || document.title));
+  // On a watch page the heading under the player names the video. The player's own title bar comes earlier in the
+  // page and shows the ad's name while an ad plays, so it is only used in an embedded player, and never during an ad.
+  const pageTitle = () => {
+    if (!isYouTube) return document.querySelector('h1')?.textContent?.trim() || document.title;
+    const heading = isEmbed ? (isAd() ? null : document.querySelector('.ytp-title-link'))
+      : (document.querySelector('ytd-watch-metadata h1') ?? document.querySelector('#title h1'));
+    return heading?.textContent?.trim() || document.title.replace(/ - YouTube$/, '');
+  };
 
   /**
    * The Moodle activity shown by this page (LMS top frame only): its address without other parameters, a stable
@@ -69,6 +87,7 @@
 
   // The panel asks every frame of the tab (chrome.scripting) which one holds the video and what lesson it is in.
   window.__cuenoteFrame = () => {
+    if (isMeet) return { video: meetCode() ? { videoKey: `meet:${meetCode()}`, area: 1, playing: true } : null, lms: null };
     const v = findVideo();
     return {
       video: v ? { videoKey: videoKeyOf(v), area: v.offsetWidth * v.offsetHeight, playing: !v.paused && !v.ended } : null,
@@ -87,7 +106,8 @@
       videoKey: videoKeyOf(video),
       // Where exported timestamps link back to.
       sourceUrl: id ? `https://www.youtube.com/watch?v=${id}` : `${location.origin}${location.pathname}`,
-      duration: video.duration,
+      // An ad plays in the same <video>, so its length is the ad's: unknown until the ad ends (the panel is told then).
+      duration: isAd() ? null : video.duration,
       currentTime: video.currentTime,
       paused: video.paused,
       ad: isAd(),
@@ -97,7 +117,7 @@
 
   // ---- On-page indicator ----------------------------------------------------
   let badge = null;
-  function showBadge(on) {
+  function showBadge(on, text = 'AI note capture on — audio and frames from this video are being processed') {
     if (on && !badge) {
       badge = document.createElement('div');
       badge.setAttribute('data-tna-badge', '');
@@ -108,7 +128,8 @@
           border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.3); pointer-events: none; }
         i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: p 1.2s infinite; }
         @keyframes p { 50% { opacity: .3; } }
-      </style><div role="status"><i></i>AI note capture on — audio and frames from this video are being processed</div>`;
+      </style><div role="status"><i></i></div>`;
+      shadow.querySelector('div').append(text);
       document.documentElement.append(badge);
     } else if (!on && badge) {
       badge.remove();
@@ -193,7 +214,7 @@
   }
 
   function newSegment(video) {
-    return { start: video.currentTime, lastT: video.currentTime, audio: [], frames: [], lastThumb: null, lastFrameT: -Infinity };
+    return { start: video.currentTime, lastT: video.currentTime, audio: [], frames: [], lastThumb: null, prevThumb: null, settleWaits: 0, lastFrameT: -Infinity };
   }
 
   /** True while the element still plays the video this capture started on (YouTube reuses it for the next video). */
@@ -205,14 +226,19 @@
     const t = video.currentTime;
     seg.lastT = t;
     const thumb = thumbnail(video);
-    let diff = Infinity;
-    if (seg.lastThumb) {
-      let sum = 0;
-      for (let i = 0; i < thumb.length; i++) sum += Math.abs(thumb[i] - seg.lastThumb[i]);
-      diff = sum / thumb.length;
-    }
+    const meanDiff = (a, b) => { let sum = 0; for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]); return sum / a.length; };
+    const diff = seg.lastThumb ? meanDiff(thumb, seg.lastThumb) : Infinity;
+    // Still moving since the last check (a fade, a slide sliding in, a camera pan)?
+    const moving = !!seg.prevThumb && meanDiff(thumb, seg.prevThumb) >= FRAME_CHANGE_THRESHOLD / 2;
+    seg.prevThumb = thumb;
     const due = diff >= FRAME_CHANGE_THRESHOLD || t - seg.lastFrameT >= frameMaxGap();
     if (!due) return;
+    // Take the picture once it has settled, so the frame is sharp and complete; wait at most 2 checks for it.
+    if (moving && seg.settleWaits < 2) {
+      seg.settleWaits++;
+      return;
+    }
+    seg.settleWaits = 0;
     // Keep the frames with the biggest visual changes across the whole batch (a callout appearing
     // mid-batch must not be pushed out by later frames).
     seg.frames.push({ t, ...grabFrame(video), full: grabFull(video), score: diff });
@@ -255,7 +281,7 @@
     if (capture) return { ok: true, already: true };
     const video = findVideo();
     if (!video) return { ok: false, error: 'No video found on this page.' };
-    segmentSec = Math.min(60, Math.max(10, Number(requested) || DEFAULT_SEGMENT_SEC));
+    segmentSec = Math.min(300, Math.max(10, Number(requested) || DEFAULT_SEGMENT_SEC));
     let stream;
     try {
       stream = video.captureStream();
@@ -350,10 +376,150 @@
     return { ok: true, t: c.video.currentTime };
   }
 
+  // ---- Meeting notes (Google Meet): audio only ---------------------------------
+  // Everyone else's voices come from Meet's own <audio> elements; the note-taker's voice from the microphone,
+  // with the permission Meet already has. Both are mixed and cut into batches on a meeting clock (seconds since
+  // this meeting page opened), so notes and timestamps carry on across Pause and Resume.
+  const meetClock0 = performance.now();
+  const meetNow = () => (performance.now() - meetClock0) / 1000;
+  let meeting = null;
+  const meetTitle = () => document.querySelector('[data-meeting-title]')?.getAttribute('data-meeting-title')?.trim()
+    || document.title.replace(/^Meet\s*[-–]\s*/i, '').trim() || meetCode();
+
+  function describeMeeting() {
+    const url = `${location.origin}/${meetCode()}`;
+    return { pageUrl: url, pageTitle: document.title, lessonTitle: meetTitle(), site: 'Google Meet', videoKey: `meet:${meetCode()}`,
+      sourceUrl: url, duration: null, meeting: true, capturing: !!meeting };
+  }
+
+  // New participants bring new audio elements: connect any stream not mixed in yet.
+  function connectMeetingAudio() {
+    if (!meeting) return;
+    for (const el of document.querySelectorAll('audio, video')) {
+      const stream = el.srcObject;
+      if (!(stream instanceof MediaStream) || !stream.getAudioTracks().length || meeting.streams.has(stream)) continue;
+      meeting.streams.add(stream);
+      meeting.ac.createMediaStreamSource(stream).connect(meeting.processor);
+      meeting.voices++;
+    }
+  }
+
+  async function flushMeeting(reason) {
+    const seg = meeting?.segment;
+    if (!seg) return;
+    const end = meetNow();
+    meeting.segment = reason === 'stop' ? null : { start: end, audio: [] };
+    if (end - seg.start < 1.5 || !seg.audio.length) return;
+    // Nobody spoke (near silence): send nothing.
+    let sum = 0, n = 0;
+    for (const c of seg.audio) for (let i = 0; i < c.length; i += 8) { sum += c[i] * c[i]; n++; }
+    if (Math.sqrt(sum / Math.max(1, n)) < 0.003) return;
+    const payload = { start: seg.start, end, audio: { mime: 'audio/wav', data: toBase64(encodeWav(seg.audio, meeting.ac.sampleRate)) }, frames: [], mode: 'meeting', reason };
+    try {
+      await chrome.runtime.sendMessage({ type: 'tna:segment', segment: payload, video: meeting.owner });
+    } catch {
+      stopMeeting('panel-closed');
+    }
+  }
+
+  async function startMeeting({ segmentSec: requested, owner = null } = {}) {
+    if (meeting) return { ok: true, already: true };
+    if (!meetCode()) return { ok: false, error: 'Join a meeting first: no meeting is open on this page.' };
+    segmentSec = Math.min(300, Math.max(10, Number(requested) || DEFAULT_SEGMENT_SEC));
+    const ac = new AudioContext();
+    let processor;
+    try {
+      await ac.audioWorklet.addModule(chrome.runtime.getURL('capture-worklet.js'));
+      processor = new AudioWorkletNode(ac, 'cuenote-capture', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    } catch (err) {
+      ac.close().catch(() => {});
+      return { ok: false, error: `Audio capture could not start (${err.message}).` };
+    }
+    const silent = ac.createGain();
+    silent.gain.value = 0;
+    processor.connect(silent).connect(ac.destination);
+    const d = describeMeeting();
+    meeting = { ac, processor, streams: new WeakSet(), voices: 0, mic: null, segment: { start: meetNow(), audio: [] },
+      owner: owner?.videoKey ? owner : { pageUrl: d.pageUrl, lessonTitle: d.lessonTitle, site: d.site, videoKey: d.videoKey, sourceUrl: d.sourceUrl, duration: null } };
+    processor.port.onmessage = (e) => { meeting?.drained?.(); if (meeting?.segment) meeting.segment.audio.push(e.data); };
+    let micOk = true;
+    try {
+      meeting.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      ac.createMediaStreamSource(meeting.mic).connect(processor);
+    } catch {
+      micOk = false;   // notes still cover everyone else
+    }
+    connectMeetingAudio();
+    meeting.timer = setInterval(() => {
+      connectMeetingAudio();
+      if (meeting?.segment && meetNow() - meeting.segment.start >= segmentSec) flushMeeting('segment');
+    }, 1000);
+    await ac.resume().catch(() => {});
+    showBadge(true, 'CueNote is taking meeting notes — this meeting’s audio is being processed');
+    return { ok: true, audioState: ac.state, micOk, voices: meeting.voices };
+  }
+
+  async function stopMeeting(reason = 'stopped') {
+    if (!meeting) return { ok: true, t: meetNow() };
+    const m = meeting;
+    if (reason === 'stopped' || reason === 'video-changed') {
+      await new Promise((res) => { m.drained = res; m.processor.port.postMessage('flush'); setTimeout(res, 200); });
+      await flushMeeting('stop');
+      if (meeting !== m) return { ok: true, t: meetNow() };
+    }
+    clearInterval(m.timer);
+    m.processor.port.onmessage = null;
+    m.processor.port.close();
+    m.processor.disconnect();
+    m.mic?.getTracks().forEach((t) => t.stop());
+    m.ac.close().catch(() => {});
+    meeting = null;
+    showBadge(false);
+    if (reason !== 'stopped') chrome.runtime.sendMessage({ type: 'tna:capture-stopped', reason }).catch(() => {});
+    return { ok: true, t: meetNow() };
+  }
+
+  if (isMeet) {
+    // Joining or leaving a meeting changes the URL in place: let the panel connect, or stop at the last batch.
+    let lastCode = null;
+    setInterval(() => {
+      const code = meetCode();
+      if (code === lastCode) return;
+      const had = lastCode;
+      lastCode = code;
+      (async () => {
+        if (had && meeting) await stopMeeting('video-changed');
+        if (!had && code) chrome.runtime.sendMessage({ type: 'tna:video-present' }).catch(() => {});
+        else chrome.runtime.sendMessage({ type: 'tna:video-changed', video: code ? describeMeeting() : null }).catch(() => {});
+      })();
+    }, 1000);
+    window.addEventListener('pagehide', () => { if (meeting) stopMeeting('page-closed'); });
+  }
+
   // ---- Commands from the side panel ------------------------------------------
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     const video = findVideo();
     const reply = (fn) => { Promise.resolve().then(fn).then(sendResponse, (err) => sendResponse({ ok: false, error: err.message })); return true; };
+    if (isMeet) {
+      // A meeting has no video to control: notes are stamped with meeting time and nothing is paused.
+      switch (msg?.type) {
+        case 'tna:hello':
+          return reply(() => (meetCode() ? { ok: true, ...describeMeeting() } : { ok: false, error: 'Join a meeting to take meeting notes.' }));
+        case 'tna:state':
+          return reply(() => ({ ok: true, currentTime: meetNow(), duration: NaN, paused: false, rate: 1, volume: 1, muted: false, ad: false,
+            capturing: !!meeting, segmentStart: meeting?.segment?.start ?? null, segmentSec, meeting: true }));
+        case 'tna:captureAndPause':
+          return reply(() => ({ ok: true, t: meetNow(), wasPlaying: false }));
+        case 'tna:resume': case 'tna:seek': case 'tna:control':
+          return reply(() => ({ ok: true }));
+        case 'tna:startCapture':
+          return reply(() => startMeeting(msg));
+        case 'tna:stopCapture':
+          return reply(() => stopMeeting('stopped'));
+        default:
+          return reply(() => ({ ok: false, error: 'Not available in a meeting.' }));
+      }
+    }
     switch (msg?.type) {
       case 'tna:hello':
         // A video switch in progress finishes first, so the panel gets the new video's own title.
@@ -419,6 +585,7 @@
         return reply(async () => {
           if (!video) throw new Error('No video on this page.');
           if (video.readyState < 2 || !video.videoWidth) throw new Error('The video has no picture yet.');
+          if (isAd()) throw new Error('An ad is playing: take the screenshot after it.');
           const t = video.currentTime;
           const light = grabFrame(video);
           const full = await grabFull(video);
@@ -440,14 +607,21 @@
   // partial batch under the previous video, wait for the new title, then tell the panel.
   let lastKey = null;
   let lastTitle = null;
+  let lastAd = false;
   let settling = null;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const checkVideoChange = () => {
+    if (!alive()) return Promise.resolve();    // a copy CueNote has replaced (after an update) stays quiet
     if (settling) return settling;
     const video = findVideo();
     const key = video ? videoKeyOf(video) : null;
+    const ad = !!key && isAd();
+    const adEnded = lastAd && !ad;
+    lastAd = ad;
     if (key === lastKey) {
       if (key) lastTitle = pageTitle();
+      // The panel connected during an ad without the video's length: give it the real details now.
+      if (adEnded) chrome.runtime.sendMessage({ type: 'tna:ad-ended', video: { ok: true, ...describe(video) } }).catch(() => {});
       return Promise.resolve();
     }
     const changed = lastKey !== null;
@@ -465,6 +639,6 @@
     return settling;
   };
   document.addEventListener('yt-navigate-finish', () => setTimeout(checkVideoChange, 300));
-  setInterval(checkVideoChange, 1000);
+  const watcher = setInterval(() => (alive() ? checkVideoChange() : clearInterval(watcher)), 1000);
   checkVideoChange();
 })();

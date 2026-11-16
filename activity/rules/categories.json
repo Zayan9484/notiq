@@ -1,0 +1,86 @@
+{
+  "about": "Website and program categories for NOTIQ's activity insights. A site matches an entry when it is that domain or one under it (mail.google.com matches google.com); the longest match wins. A program matches by its file name, case ignored. Anything not listed is 'Uncategorized' (never guessed). Edit a copy in %LOCALAPPDATA%\\NOTIQ\\activity\\rules\\categories.json to change it.",
+  "version": "2026-11-12c",
+  "domains": {
+    "Company": ["example.test"],
+    "Microsoft 365 and work tools": [
+      "office.com", "office365.com", "office.net", "microsoft365.com", "sharepoint.com", "onedrive.com", "onedrive.live.com",
+      "outlook.com", "outlook.office.com", "outlook.office365.com", "live.com", "microsoftonline.com", "msauth.net",
+      "msftauth.net", "teams.microsoft.com", "teams.live.com", "microsoft.com", "windows.net", "azure.com", "powerbi.com",
+      "dynamics.com", "visualstudio.com", "atlassian.net", "atlassian.com", "jira.com", "trello.com", "asana.com", "monday.com",
+      "notion.so", "clickup.com", "miro.com", "figma.com", "canva.com", "docusign.com", "docusign.net", "adobe.com", "zoho.com",
+      "salesforce.com", "hubspot.com", "smartsheet.com"
+    ],
+    "Email and communication": [
+      "mail.google.com", "gmail.com", "mail.yahoo.com", "proton.me", "protonmail.com", "zoom.us", "meet.google.com", "slack.com",
+      "web.whatsapp.com", "whatsapp.com", "telegram.org", "web.telegram.org", "discord.com", "skype.com", "webex.com",
+      "gotomeeting.com"
+    ],
+    "Search": ["google.com", "bing.com", "duckduckgo.com", "search.yahoo.com", "yandex.com", "ecosia.org", "search.brave.com"],
+    "AI tools": [
+      "chatgpt.com", "chat.openai.com", "openai.com", "claude.ai", "anthropic.com", "gemini.google.com", "aistudio.google.com",
+      "copilot.microsoft.com", "perplexity.ai", "poe.com", "deepseek.com", "huggingface.co", "character.ai", "grok.com",
+      "mistral.ai"
+    ],
+    "Software development": [
+      "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "stackoverflow.com", "stackexchange.com",
+      "npmjs.com", "pypi.org", "nuget.org", "developer.mozilla.org", "learn.microsoft.com", "docs.python.org", "nodejs.org",
+      "w3schools.com"
+    ],
+    "Cloud storage and file sharing": [
+      "drive.google.com", "docs.google.com", "dropbox.com", "box.com", "wetransfer.com", "mega.nz", "mediafire.com",
+      "icloud.com", "pcloud.com", "sendspace.com", "file.io", "4shared.com", "zippyshare.com"
+    ],
+    "Social media": [
+      "facebook.com", "fb.com", "instagram.com", "x.com", "twitter.com", "tiktok.com", "snapchat.com", "pinterest.com",
+      "reddit.com", "linkedin.com", "threads.net", "tumblr.com", "quora.com"
+    ],
+    "Video and streaming": [
+      "youtube.com", "youtu.be", "netflix.com", "primevideo.com", "disneyplus.com", "twitch.tv", "vimeo.com", "dailymotion.com",
+      "spotify.com", "soundcloud.com", "hulu.com", "hbomax.com", "max.com"
+    ],
+    "News": [
+      "bbc.com", "bbc.co.uk", "cnn.com", "aljazeera.com", "reuters.com", "apnews.com", "theguardian.com", "nytimes.com",
+      "dawn.com", "geo.tv", "tribune.com.pk", "thenews.com.pk", "arynews.tv", "bloomberg.com", "ft.com", "wsj.com",
+      "news.google.com"
+    ],
+    "Shopping": [
+      "amazon.com", "amazon.co.uk", "ebay.com", "aliexpress.com", "alibaba.com", "temu.com", "daraz.pk", "shein.com", "etsy.com",
+      "walmart.com"
+    ],
+    "Banking and payments": ["paypal.com", "wise.com", "payoneer.com", "stripe.com", "jazzcash.com.pk", "easypaisa.com.pk"],
+    "Jobs and careers": ["indeed.com", "rozee.pk", "glassdoor.com", "upwork.com", "fiverr.com", "freelancer.com", "monster.com"],
+    "Games": ["steampowered.com", "steamcommunity.com", "epicgames.com", "roblox.com", "miniclip.com", "poki.com", "chess.com", "ea.com"],
+    "Software downloads": ["softonic.com", "filehippo.com", "uptodown.com", "download.cnet.com", "sourceforge.net", "fosshub.com", "ninite.com"],
+    "Advertising and tracking": ["doubleclick.net", "googlesyndication.com", "googleadservices.com", "adnxs.com", "taboola.com", "outbrain.com", "criteo.com"]
+  },
+  "apps": {
+    "Browsers": ["chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe", "vivaldi.exe", "iexplore.exe"],
+    "Microsoft 365 and work tools": [
+      "winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "onenote.exe", "msaccess.exe", "mspub.exe", "visio.exe",
+      "olk.exe", "onedrive.exe", "acrobat.exe", "acrord32.exe", "notion.exe", "figma.exe"
+    ],
+    "Communication": [
+      "ms-teams.exe", "teams.exe", "zoom.exe", "slack.exe", "whatsapp.exe", "telegram.exe", "skype.exe", "discord.exe",
+      "webex.exe", "whatsapp.root.exe"
+    ],
+    "Software development": [
+      "code.exe", "devenv.exe", "idea64.exe", "pycharm64.exe", "rider64.exe", "webstorm64.exe", "notepad++.exe", "git.exe",
+      "node.exe", "python.exe", "windowsterminal.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "postman.exe",
+      "docker desktop.exe"
+    ],
+    "AI tools": ["claude.exe", "chatgpt.exe", "copilot.exe", "perplexity.exe"],
+    "Social media": ["linkedin.exe", "facebook.exe", "instagram.exe", "x.exe"],
+    "Windows": [
+      "explorer.exe", "searchhost.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe", "systemsettings.exe",
+      "taskmgr.exe", "notepad.exe", "mspaint.exe", "snippingtool.exe", "calculatorapp.exe", "applicationframehost.exe",
+      "control.exe", "mmc.exe", "lockapp.exe"
+    ],
+    "Media": ["vlc.exe", "spotify.exe", "wmplayer.exe", "music.ui.exe", "video.ui.exe", "photos.exe", "microsoft.photos.exe"],
+    "Remote access": ["anydesk.exe", "teamviewer.exe", "mstsc.exe", "rustdesk.exe", "ultraviewer.exe", "vncviewer.exe", "parsecd.exe"],
+    "File sharing and download": ["qbittorrent.exe", "utorrent.exe", "bittorrent.exe", "transmission-qt.exe", "idman.exe", "fdm.exe"],
+    "Games": ["steam.exe", "epicgameslauncher.exe", "robloxplayerbeta.exe", "battle.net.exe"],
+    "Security": ["msmpeng.exe", "securityhealthsystray.exe", "securityhealthui.exe"],
+    "NOTIQ": ["notiq.exe", "synora.exe", "cuenote.exe", "activityrecorder.exe"]
+  }
+}

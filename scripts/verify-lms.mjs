@@ -19,8 +19,8 @@ const out = join(root, 'tmp', 'verify', 'lms');
 mkdirSync(out, { recursive: true });
 const PORT = 4199;
 const LMS = 'https://lms.example.test';
-const A = { id: '1001', title: 'Practice lesson', videoId: 'GEMWS24' };
-const B = { id: '1002', title: 'Reviewing a lesson', videoId: 'NBLM25' };
+const A = { id: '2524', title: 'Gemini in Workspace', videoId: 'GEMWS24' };
+const B = { id: '2525', title: 'NotebookLM in Workspace', videoId: 'NBLM25' };
 const activityUrl = (a) => `${LMS}/moodle/mod/hvp/view.php?id=${a.id}`;
 const keyOf = (a) => `lms:lms.example.test/moodle/mod/hvp/view.php?id=${a.id}|youtube:${a.videoId}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -54,8 +54,8 @@ await startServer('youtube.com');
 
 const manifest = JSON.parse(readFileSync(join(root, 'dist', 'extension-test', 'manifest.json'), 'utf8'));
 const allMatches = [...manifest.host_permissions, ...manifest.content_scripts.flatMap((c) => c.matches)];
-check('permissions name only the backend, YouTube, its embed players and this LMS (no wildcard hosts)',
-  JSON.stringify(manifest.host_permissions) === JSON.stringify(['http://127.0.0.1:4199/*', 'https://www.youtube.com/*', 'https://www.youtube-nocookie.com/embed/*', 'https://lms.example.test/moodle/*'])
+check('permissions name only the backend, YouTube, Google Meet, the YouTube embed players and this LMS (no wildcard hosts)',
+  JSON.stringify(manifest.host_permissions) === JSON.stringify(['http://127.0.0.1:4199/*', 'https://www.youtube.com/*', 'https://meet.google.com/*', 'https://www.youtube-nocookie.com/embed/*', 'https://lms.example.test/moodle/*'])
   && !allMatches.some((m) => /<all_urls>|:\/\/\*/.test(m)) && manifest.content_scripts.some((c) => c.matches.includes('https://lms.example.test/moodle/*') && c.all_frames),
   manifest.host_permissions.join(', '));
 

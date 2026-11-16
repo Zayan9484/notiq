@@ -154,7 +154,7 @@ try {
   await panel.waitFor(`document.getElementById('capture-indicator').checkVisibility()`);
   await page.eval(`(() => { const v = document.querySelector('video'); v.currentTime = 30; return v.play(); })()`);
   await page.waitFor(`document.querySelector('video').currentTime >= 36`, 20000);
-  await click('ai-stop');
+  await click('ai-finish');
   await page.waitFor('true');
   for (let i = 0; i < 100 && !gemini.requests.some((r) => r.kind === 'diagram' && !r.answered); i++) await sleep(100);
   const diagramReq = gemini.requests.find((r) => r.kind === 'diagram' && !r.answered);

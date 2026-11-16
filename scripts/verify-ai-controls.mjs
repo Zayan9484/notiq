@@ -53,6 +53,7 @@ try {
   const ui = () => panel.eval(`({
     start: document.getElementById('ai-start').checkVisibility() ? document.getElementById('ai-start').textContent : null,
     pause: document.getElementById('ai-stop').checkVisibility() ? document.getElementById('ai-stop').textContent : null,
+    stop: document.getElementById('ai-finish').checkVisibility() ? document.getElementById('ai-finish').textContent : null,
     restart: document.getElementById('ai-restart').checkVisibility(),
     status: [...document.querySelectorAll('.nd-status-text')].map((s) => s.textContent),
     headings: [...document.querySelectorAll('.nd-section .nd-heading-text')].map((h) => h.textContent),
@@ -87,7 +88,8 @@ try {
   await panel.waitFor(`document.getElementById('consent').checkVisibility()`);
   await click('consent-yes');
   await panel.waitFor(`document.getElementById('ai-stop').checkVisibility()`);
-  check('while capturing the button reads "Pause notes"', (await ui()).pause === 'Pause notes');
+  const capturingUi = await ui();
+  check('while capturing: "Pause notes" and "Stop notes"', capturingUi.pause === 'Pause notes' && capturingUi.stop === 'Stop notes', JSON.stringify([capturingUi.pause, capturingUi.stop]));
   await page.eval(`(() => { const v = document.querySelector('video'); v.currentTime = 0; return v.play(); })()`);
   await page.waitFor(`document.querySelector('video').currentTime >= 30`, 40000);
   await click('ai-stop');
@@ -99,8 +101,8 @@ try {
   check('Pause notes leaves the video playing', !pausedAt.paused && !(await video()).paused, `video at ${pausedAt.t.toFixed(1)}s, still playing`);
   check('the partial batch (before the 1-minute interval) is sent exactly once', first.length === 1 && first[0].start < 0.5 && Math.abs(first[0].end - 30) < 1.5,
     first.map(range).join(', '));
-  check('then "Resume notes", "New notes from start" and "Notes paused at 00:30"', afterPause.start === 'Resume notes' && afterPause.restart
-    && afterPause.status.includes('Notes paused at 00:30') && afterPause.headings.length === 1, `${afterPause.start} | ${afterPause.status.join(' | ')}`);
+  check('then "Resume notes", "Stop notes", "New notes from start" and "Notes paused at 00:30"', afterPause.start === 'Resume notes' && afterPause.stop === 'Stop notes'
+    && afterPause.restart && afterPause.status.includes('Notes paused at 00:30') && afterPause.headings.length === 1, `${afterPause.start} | ${afterPause.status.join(' | ')}`);
 
   // ---- Reopen the panel ------------------------------------------------------------------------
   await page.eval(`document.querySelector('video').pause()`);
@@ -128,8 +130,21 @@ try {
   const resumed = await ui();
   check('resumed notes append from where the video played on, without repeating anything', second.length === 2 && second[1].start >= resumeFrom - 0.5
     && second[1].start >= second[0].end && resumed.headings.length === 2 && new Set(resumed.headings).size === 2, second.map(range).join(', '));
+  check('Pause only takes a break: no diagram is written (no extra AI request for each pause)',
+    !gemini.requests.some((r) => r.kind === 'diagram') && !(await stored()).diagram && !(await stored()).finishedAt && resumed.stop === 'Stop notes');
+
+  // ---- Stop notes (from paused): finish, write the diagram, say the notes are saved ---------------
+  await click('ai-finish');
   await panel.waitFor(`!!document.getElementById('diagram-card').checkVisibility()`, 10000).catch(() => {});
+  await sleep(500);
+  const finished = await ui();
   const before = await stored();
+  check('Stop notes finishes: the diagram is written and the panel says the notes are finished and saved',
+    gemini.requests.filter((r) => r.kind === 'diagram').length === 1 && !!before.diagram && !!before.finishedAt && before.pausedAt === null
+    && finished.status.some((s) => /^Notes finished and saved here\. Export them below/.test(s)) && !finished.status.some((s) => /paused/.test(s)),
+    finished.status.join(' | '));
+  check('after Stop: "Continue notes" and "New notes from start"; no Stop or Pause', finished.start === 'Continue notes' && finished.restart && !finished.stop && !finished.pause,
+    JSON.stringify(finished));
   const oldFrames = before.sections.map((s) => s.frame?.img).filter(Boolean);
   check('the first session has notes, frame screenshots and a diagram', before.sections.length === 2 && oldFrames.length === 2 && !!before.diagram);
 
@@ -175,12 +190,16 @@ try {
   await page.waitFor(`document.querySelector('video').currentTime >= 5`, 15000);
   const countdown = await panel.eval(`Number(document.querySelector('.nd-countdown')?.textContent ?? NaN)`);
   await page.waitFor(`document.querySelector('video').currentTime >= 12`, 15000);
-  await click('ai-stop');
-  await panel.waitFor(`document.getElementById('ai-start').checkVisibility()`, 10000);
+  // Stop while recording: the part so far is sent once, then the notes are finished.
+  await click('ai-finish');
+  await panel.waitFor(`document.getElementById('ai-start').checkVisibility()`, 20000);
   for (let i = 0; i < 120 && !late?.answered; i++) await sleep(100);
   await sleep(3000);
   const after = await stored();
   const shown = await ui();
+  check('Stop while recording sends the part so far, finishes the notes and stops capture (the video plays on)',
+    !!after.finishedAt && shown.start === 'Continue notes' && !(await vis('capture-indicator')) && !(await video()).paused
+    && shown.status.some((s) => /^Notes finished and saved here/.test(s)), shown.status.join(' | '));
   const newOnes = segments().filter((r) => r.start < 0.5 && r !== first[0]);
   check('restart: no second prompt, the video went back to 00:00 and notes started fresh with the saved 1-minute interval',
     !restarted.consent && newOnes.length === 1 && Math.abs(newOnes[0].end - 12) < 1.5 && countdown > 40,

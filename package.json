@@ -1,6 +1,6 @@
 {
   "name": "training-notes-assistant",
-  "version": "0.5.0",
+  "version": "0.15.0",
   "private": true,
   "description": "Prototype: timestamped notes beside an internal training video, with Markdown/Word/PDF export.",
   "type": "module",
@@ -14,17 +14,32 @@
     "video": "node scripts/make-demo-video.mjs",
     "start": "node server.mjs",
     "export": "node scripts/export-demo.mjs",
-    "verify": "node scripts/verify-ai-prompt.mjs && node scripts/verify-player.mjs && node scripts/export-demo.mjs && node scripts/verify-exports.mjs && node scripts/build-extension.mjs && node scripts/verify-extension.mjs && node scripts/verify-youtube-sim.mjs && node scripts/verify-batch-choice.mjs && node scripts/verify-ai-controls.mjs && node scripts/verify-audio-capture.mjs && node scripts/verify-ownership.mjs && node scripts/verify-screenshots.mjs && node scripts/verify-lms.mjs && node scripts/verify-hosted.mjs",
+    "verify": "node scripts/verify-ai-prompt.mjs && node scripts/verify-player.mjs && node scripts/export-demo.mjs && node scripts/verify-exports.mjs && node scripts/build-extension.mjs && node scripts/verify-extension.mjs && node scripts/verify-youtube-sim.mjs && node scripts/verify-batch-choice.mjs && node scripts/verify-busy.mjs && node scripts/verify-ai-controls.mjs && node scripts/verify-audio-capture.mjs && node scripts/verify-ownership.mjs && node scripts/verify-screenshots.mjs && node scripts/verify-frame-choice.mjs && node scripts/verify-lms.mjs && node scripts/verify-open-tabs.mjs && node scripts/verify-meeting.mjs && node scripts/verify-desktop.mjs && npm run verify:activity && node scripts/verify-hosted.mjs",
     "build:extension": "node scripts/build-extension.mjs",
     "verify:batch": "node scripts/verify-batch-choice.mjs",
+    "verify:busy": "node scripts/verify-busy.mjs",
+    "verify:open-tabs": "node scripts/verify-open-tabs.mjs",
     "verify:ai-controls": "node scripts/verify-ai-controls.mjs",
     "verify:audio": "node scripts/verify-audio-capture.mjs",
     "verify:ownership": "node scripts/verify-ownership.mjs",
     "verify:screenshots": "node scripts/verify-screenshots.mjs",
+    "verify:frame-choice": "node scripts/verify-frame-choice.mjs",
     "verify:lms": "node scripts/verify-lms.mjs",
+    "verify:meeting": "node scripts/verify-meeting.mjs",
     "screenshots": "node scripts/screenshot-panel.mjs",
     "icons": "node scripts/make-icons.mjs",
     "package:employee": "node scripts/package-extension.mjs",
-    "package:dev": "node scripts/package-extension.mjs --profile developer"
+    "package:dev": "node scripts/package-extension.mjs --profile developer",
+    "package:testkit": "node scripts/package-testkit.mjs && node scripts/verify-testkit.mjs",
+    "desktop": "node scripts/build-desktop-audio.mjs && electron desktop/main.mjs",
+    "verify:desktop": "node scripts/verify-desktop.mjs",
+    "package:desktop": "node scripts/package-desktop.mjs && node scripts/verify-desktop-package.mjs",
+    "build:desktop-audio": "node scripts/build-desktop-audio.mjs",
+    "build:activity-probe": "node scripts/build-activity-probe.mjs",
+    "verify:activity": "node activity/scripts/verify-analysis.mjs && node activity/scripts/verify-collector.mjs && node activity/scripts/verify-report.mjs && node activity/scripts/verify-company.mjs && node scripts/verify-desktop-activity.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "45.2.3"
   }
 }

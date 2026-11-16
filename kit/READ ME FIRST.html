@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CueNote test kit</title>
+<style>
+  :root { --ink: #1b2430; --muted: #5b6675; --line: #d5dbe3; --accent: #2563eb; --soft: #f5f8fc; --warn: #92400e; --warn-soft: #fef3c7; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 19px; margin: 28px 0 8px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 12px 14px; }
+  .card { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  kbd, code { font-family: Consolas, monospace; background: #eef2f7; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CueNote test kit</h1>
+  <p class="lead">Study notes beside YouTube videos and Demo Moodle lessons, and meeting notes with a summary for Google Meet.</p>
+
+  <h2>Start it</h2>
+  <ol>
+    <li>Double-click <b>CueNote.exe</b>. If Windows SmartScreen says it protected your PC, choose <b>More info</b> &rsaquo; <b>Run anyway</b>: the test kit is not code-signed.</li>
+    <li>The first time, paste your <b>Gemini API key</b> when asked (create one at <code>aistudio.google.com/apikey</code>), or press Enter to use CueNote without AI notes.</li>
+    <li>CueNote installs itself on this PC and keeps running in the background, also after you close its windows and when Windows starts again. You can delete the unzipped folder afterwards. Desktop shortcuts: <b>CueNote</b> opens it, <b>Stop CueNote</b> stops it.</li>
+    <li>A CueNote Chrome window opens with CueNote ready. Pin it once: puzzle-piece icon &rsaquo; pin <b>CueNote</b>. Then click the CueNote icon to open its panel. This window has its own profile: sign in to Google there once to use Meet, and to the Demo Moodle portal once for lessons.</li>
+  </ol>
+
+  <h2>Use it in your own Chrome too</h2>
+  <p>The first time, your own Chrome opens a page that adds CueNote there in a minute: copy, paste, two clicks. It stays there from then on, and new versions arrive by themselves. You can open that page again any time at <code>http://127.0.0.1:4173/setup</code>. Tabs that were already open work straight away: no need to reload them.</p>
+
+  <h2>Use it</h2>
+  <div class="card">
+    <p><b>YouTube or a Moodle lesson:</b> open the video, click <b>Start AI notes</b>. Notes appear beside the video. <b>Pause notes</b> and <b>Resume notes</b> for a break; <b>Stop notes</b> when you are done: CueNote writes the last part and a process diagram, and the notes stay saved for that video. Write your own notes (the video pauses while you type), take screenshots, export to Word, PDF or Markdown.</p>
+    <p><b>Google Meet:</b> join the meeting, click <b>Start meeting notes</b>. CueNote listens to everyone's voices, including yours, and writes notes every minute. Choose the language in Settings (English, Urdu, Roman Urdu, Hindi and more). Click <b>Stop notes</b> at the end: CueNote writes a <b>meeting summary</b> with decisions, action items and open questions.</p>
+  </div>
+
+  <h2>Before real client meetings</h2>
+  <p class="note">A free Gemini key lets Google use what is sent to improve its products. Use it for test calls only. For client meetings, use a paid Gemini key (where content is not used) or a provider your company has approved, and keep participants informed that the meeting is being recorded and noted.</p>
+
+  <h2>If something goes wrong</h2>
+  <ul>
+    <li><b>"Chrome would not load the extension":</b> your PC may block developer extensions by company policy. Ask IT.</li>
+    <li><b>AI notes say quota is used up:</b> free keys have daily limits; try again later or use a paid key.</li>
+    <li><b>"Lost connection to the CueNote server":</b> CueNote was stopped. Open it again with the <b>CueNote</b> shortcut.</li>
+    <li><b>Your own Chrome's extensions page says "Developer mode" is turned off by your organisation:</b> use the CueNote Chrome window, or ask IT.</li>
+    <li>If your PC does not allow <b>CueNote.exe</b> to run, use <b>app\Start CueNote.cmd</b> instead: it does the same.</li>
+  </ul>
+</main>
+</body>
+</html>

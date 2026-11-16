@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'">
+<title>NOTIQ company tool</title>
+<style>
+  :root { --bg: #0E121A; --surface: #161B25; --ink: #EEF1F6; --muted: #98A1B2; --line: #252C39; --accent: #228DE8; --accent-hover: #3B9CEE;
+    --soft: #10233A; --danger: #F08A8A; --danger-soft: #2E1719; --ok: #6FD3A1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 22px 40px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  header img { width: 36px; height: 36px; }
+  h1 { font-size: 21px; margin: 0; font-weight: 650; }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 12px 0 5px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; white-space: nowrap; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; margin-top: 16px; }
+  button.primary:hover { background: var(--accent-hover); }
+  button:disabled { opacity: .6; cursor: default; }
+  .out { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+  .out.error { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .out b { color: var(--ok); }
+  ul { margin: 6px 0 0; padding-left: 18px; } li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icons/app-64.png" alt=""><h1>NOTIQ company tool</h1></header>
+  <p class="lead">For your organisation's own PC. Company PCs seal their activity records with your organisation's public key; only the private key made here can open them.</p>
+
+  <section id="keygen">
+    <h2>1. Make your organisation's key</h2>
+    <p class="hint">Once. Keep the private key and its passphrase safe: without them the records cannot be read, and anyone with both can read them.</p>
+    <label for="kg-out">Folder for the key files (an empty folder)</label>
+    <div class="row"><input id="kg-out" placeholder="Choose a folder"><button id="kg-choose" type="button">Choose…</button></div>
+    <label for="kg-pass">Passphrase (at least 12 characters)</label>
+    <div class="row"><input id="kg-pass" type="password" autocomplete="new-password"></div>
+    <label for="kg-pass2">Passphrase again</label>
+    <div class="row"><input id="kg-pass2" type="password" autocomplete="new-password"></div>
+    <button id="kg-go" class="primary" type="button">Make the key</button>
+    <div id="kg-out-msg" class="out" hidden></div>
+  </section>
+
+  <section id="report">
+    <h2>2. Read company records</h2>
+    <p class="hint">Copy a company PC's records folder (<code>%LOCALAPPDATA%\NOTIQ\activity\company</code>) to this PC, then make its daily reports.</p>
+    <label for="rp-records">Records folder</label>
+    <div class="row"><input id="rp-records" placeholder="The copied company folder"><button id="rp-choose-records" type="button">Choose…</button></div>
+    <label for="rp-key">Private key file</label>
+    <div class="row"><input id="rp-key" placeholder="notiq-company-private-key.pem"><button id="rp-choose-key" type="button">Choose…</button></div>
+    <label for="rp-pass">Passphrase</label>
+    <div class="row"><input id="rp-pass" type="password" autocomplete="current-password"></div>
+    <label for="rp-out">Folder for the reports</label>
+    <div class="row"><input id="rp-out" placeholder="Choose a folder"><button id="rp-choose-out" type="button">Choose…</button></div>
+    <button id="rp-go" class="primary" type="button">Make the reports</button>
+    <div id="rp-out-msg" class="out" hidden></div>
+  </section>
+</main>
+<script src="company.js" type="module"></script>
+</body>
+</html>

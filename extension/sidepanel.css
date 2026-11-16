@@ -29,6 +29,7 @@ main { flex: 1; padding: 10px 14px; overflow: auto; display: grid; gap: 8px; ali
 .btn-save { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
 .btn-start { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .btn-stop { background: #fff; border-color: #fca5a5; color: var(--danger); font-weight: 600; padding: 4px 12px; }
+.btn-pause { background: #fff; font-weight: 600; padding: 4px 12px; }
 .link-btn { font: inherit; border: 0; padding: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; }
 
 /* Settings, opened from the header. */
@@ -40,7 +41,7 @@ main { flex: 1; padding: 10px 14px; overflow: auto; display: grid; gap: 8px; ali
 .about dd { margin: 0; overflow-wrap: anywhere; }
 
 /* AI controls: one compact row. */
-.ai-row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; }
 .ai-row .btn-start { padding: 5px 14px; }
 .rec { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; color: var(--danger); }
 .rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); animation: pulse 1.2s infinite; }
@@ -55,6 +56,13 @@ main { flex: 1; padding: 10px 14px; overflow: auto; display: grid; gap: 8px; ali
 .shot-feedback { color: var(--ok, #15803d); font-weight: 600; }
 .shot-feedback.error { color: var(--danger); }
 .check { display: inline-flex; gap: 6px; align-items: center; }
+
+/* Meeting summary: overview, decisions, action items, open questions. */
+.summary-card { border: 1px solid #bcd0fb; background: #f7faff; border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+.summary-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.summary-card h4 { margin: 6px 0 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.summary-card p, .summary-card ul { margin: 0; }
+.summary-card ul { padding-left: 18px; }
 
 .consent-card { border: 1px solid #f59e0b; background: var(--warn-soft); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
 .consent-card p { margin: 0; }
