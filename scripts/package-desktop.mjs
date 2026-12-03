@@ -72,7 +72,7 @@ for (const f of readdirSync(join(app, 'locales'))) if (f !== 'en-US.pak') rmSync
 const all = [];
 const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : all.push(relative(app, p)); } };
 walk(app);
-const leaks = all.filter((f) => /(^|[\\/])\.env|\.pem$|secrets|gemini-key|AI Note Taker|[\\/]media[\\/]|company-material|training-material|consent\.json|state\.json|\.jsonl$|NOTIQ-Report-|Activity-Recorder-/i.test(f));
+const leaks = all.filter((f) => /(^|[\\/])\.env|\.pem$|secrets|gemini-key|AI Note Taker|[\\/]media[\\/]|company-material|training-material|consent\.json|state\.json|\.jsonl$|NOTIQ-Report-/i.test(f));
 if (leaks.length) throw new Error(`Refusing to package: ${leaks.join(', ')}`);
 if (INCLUDE_KEY) {
   const env = existsSync(join(root, '.env')) ? readFileSync(join(root, '.env'), 'utf8') : '';

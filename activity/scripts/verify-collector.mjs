@@ -262,7 +262,7 @@ const readDays = (data) => {
   check('service: start and stop recorded', kinds('service').map((s) => s.event).join() === 'start,stop');
   check('service: status lines for the tray icon', /"type":"status","text":"Activity recording on · \d+ apps, \d+ sites today"/.test(r.out), r.out.slice(0, 200));
   const log = readFileSync(join(data, 'logs', 'service.log'), 'utf8');
-  check('service log: start, stop and counts only (no programs or websites)', /\[start\]/.test(log) && /\[stop\]/.test(log) && /1 unreadable lines/.test(log) && !/Editor|example|rec\.test|TEST-PC/.test(log), log);
+  check('service log: start, stop and counts only (no programs or websites)', /\[start\]/.test(log) && /\[stop\]/.test(log) && /1 unreadable lines/.test(log) && !/Editor|example|company\.test|TEST-PC/.test(log), log);
   check('service: where the history reading got to is saved', JSON.parse(readFileSync(join(data, 'state.json'), 'utf8')).history?.['chrome|Default']?.lastId === 2);
 
   const none = join(tmp, 'no-consent');

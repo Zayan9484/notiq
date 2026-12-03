@@ -37,8 +37,8 @@ check('the zip holds NOTIQ.exe, the guide and the app, with only English Chromiu
 
 // The guide in the zip: NOTIQ's logo (not Synora's violet one, still there until 0.14.0), activity insights, uninstalling.
 const guide = readFileSync(join(unzipped, 'READ ME FIRST.html'), 'utf8');
-check('READ ME FIRST shows the NOTIQ logo and covers activity insights, Activity Recorder being replaced and uninstalling',
-  /rotate\(180 399\.75 399\.75\)/.test(guide) && !/#8E55F2|#6A4FE0|#22C8EE/i.test(guide) && /Activity insights/.test(guide) && /Never recorded/.test(guide) && /Activity Recorder/.test(guide) && /Uninstall/.test(guide));
+check('READ ME FIRST shows the NOTIQ logo and covers activity insights and uninstalling',
+  /rotate\(180 399\.75 399\.75\)/.test(guide) && !/#8E55F2|#6A4FE0|#22C8EE/i.test(guide) && /Activity insights/.test(guide) && /Never recorded/.test(guide) && /Uninstall/.test(guide));
 
 // The icon Windows shows for NOTIQ.exe (shortcuts, Start menu, taskbar) is the NOTIQ app icon, not Electron's.
 const iconDiff = Number(spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `Add-Type -AssemblyName System.Drawing;
@@ -93,33 +93,16 @@ check('the packaged NOTIQ.exe is also the company tool: --company-keygen makes t
   toolRun.status === 0 && keygen.ok && /^[0-9a-f]{16}$/.test(keygen.keyId) && ['notiq-company-private-key.pem', 'notiq-company-public-key.txt', 'NOTIQ-company-policy.reg'].every((x) => existsSync(join(toolKeys, x)))
   && !existsSync(join(run, 'Programs', 'NOTIQ')) && existsSync(join(appDir, 'desktop', 'ui', 'company.html')) && existsSync(join(appDir, 'activity', 'crypto.mjs')), JSON.stringify({ status: toolRun.status, keygen }));
 
-// The standalone Activity Recorder (0.4.2, the last one), installed in test places (test mode: no window, made-up readings).
-// Installing NOTIQ must uninstall it (its program folder, shortcuts and registry entries) and move its records here.
-const local = join(run, 'localappdata');
-const recZip = join(root, 'dist', 'packages', 'Activity-Recorder-0.4.2.zip');
-const RECORDER_KEY = 'HKCU\\Software\\ActivityRecorderTest';
-const rec = { install: join(local, 'Programs', 'Activity Recorder'), data: join(local, 'Activity Recorder'), shortcuts: join(run, 'rec-shortcuts') };
-const recEnv = { RECORDER_TEST: '1', RECORDER_FAKE: '1', RECORDER_DATA: rec.data, RECORDER_BROWSER_ROOTS: '[]', RECORDER_SECURITY: 'off',
-  RECORDER_INSTALL_DIR: rec.install, RECORDER_SHORTCUT_DIRS: rec.shortcuts, RECORDER_RUN_KEY: 'Software\\ActivityRecorderTest\\Run',
-  RECORDER_UNINSTALL_KEY: 'Software\\ActivityRecorderTest\\Uninstall\\ActivityRecorder', RECORDER_NODE: '', RECORDER_ROOT: '',
-  CUENOTE_RECORDER_INSTALL_DIR: rec.install, CUENOTE_RECORDER_DATA: rec.data };
-let recInstalled = false;
-if (existsSync(recZip)) {
-  execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `Expand-Archive -Path '${recZip}' -DestinationPath '${join(run, 'rec-unzipped')}'`]);
-  mkdirSync(join(rec.data, 'data'), { recursive: true });
-  mkdirSync(join(rec.data, 'reports'), { recursive: true });
-  writeFileSync(join(rec.data, 'data', '2026-11-11.jsonl'), `${JSON.stringify({ k: 'web', t: '2026-11-11T12:20:35.000Z', domain: 'www.w3schools.com', browser: 'edge', profile: 'Default', how: 'link' })}\n`);
-  writeFileSync(join(rec.data, 'reports', 'Activity-Recorder-2026-11-11-TEST-PC.pdf'), '%PDF-1.4 old');
-  const r = spawnSync(join(run, 'rec-unzipped', 'Activity Recorder', 'ActivityRecorder.exe'), ['--install'], { env: { ...process.env, ...recEnv }, windowsHide: true, timeout: 60000 });
-  recInstalled = r.status === 0 && existsSync(join(rec.install, 'ActivityRecorder.exe'));
-}
-check('(set-up) the standalone Activity Recorder 0.4.2 is installed in test places', recInstalled, existsSync(recZip) ? '' : 'dist/packages/Activity-Recorder-0.4.2.zip is missing');
+const local = join(run, 'localappdata');   // stands in for %LOCALAPPDATA%
+let oldAppEnv = {};   // extra settings for an older app's test copy (none in the public copy)
+const testKeys = ['HKCU\\Software\\CueNoteTest'];   // registry keys the test makes (removed at the end)
+const testProcesses = ['node', 'NotiqProbe'];   // programs the test may leave behind (stopped at the end)
 
 // The colleague kit with the owner's key: gemini-key.txt next to NOTIQ.exe.
 writeFileSync(join(unzipped, 'gemini-key.txt'), 'local-test-key-not-a-real-credential\n');
 const gemini = await startFakeGemini();
 const env = { ...process.env, CUENOTE_DESKTOP_TEST: '1', CUENOTE_DESKTOP_INSTALL_DIR: install, CUENOTE_DESKTOP_SHORTCUT_DIRS: shortcuts.join(';'),
-  CUENOTE_RUN_KEY: RUN_KEY, CUENOTE_UNINSTALL_KEY: UNINSTALL_KEY, CUENOTE_DESKTOP_APPDATA: appdata, CUENOTE_DESKTOP_LOCALAPPDATA: local, CUENOTE_DESKTOP_PORT: String(PORT), GEMINI_API_BASE: gemini.base, ...recEnv };
+  CUENOTE_RUN_KEY: RUN_KEY, CUENOTE_UNINSTALL_KEY: UNINSTALL_KEY, CUENOTE_DESKTOP_APPDATA: appdata, CUENOTE_DESKTOP_LOCALAPPDATA: local, CUENOTE_DESKTOP_PORT: String(PORT), GEMINI_API_BASE: gemini.base, ...oldAppEnv };
 delete env.NOTIQ_ACTIVITY_DATA;
 delete env.CUENOTE_DESKTOP_DATA;
 delete env.GEMINI_API_KEY;
@@ -143,11 +126,6 @@ try {
     && /moved the saved notes and settings/.test(existsSync(join(oldData, 'MOVED TO NOTIQ.txt')) ? readFileSync(join(oldData, 'MOVED TO NOTIQ.txt'), 'utf8') : ''),
     JSON.stringify({ moved: existsSync(join(data, 'recordings', 'rec-from-synora')), stillOld: existsSync(join(oldData, 'recordings')), theme: settings.theme }));
   const act = join(local, 'NOTIQ', 'activity');
-  check('Activity Recorder was uninstalled (program folder, shortcuts, start-with-Windows and Settings › Apps entries) and its records and reports moved to NOTIQ',
-    !existsSync(rec.install) && !existsSync(join(rec.shortcuts, 'Activity Recorder.lnk')) && spawnSync('reg', ['query', `${RECORDER_KEY}\\Run`, '/v', 'Activity Recorder'], { stdio: 'ignore' }).status !== 0
-    && spawnSync('reg', ['query', `${RECORDER_KEY}\\Uninstall\\ActivityRecorder`], { stdio: 'ignore' }).status !== 0
-    && !existsSync(rec.data) && existsSync(join(act, 'data', '2026-11-11.jsonl')) && existsSync(join(act, 'reports', 'Activity-Recorder-2026-11-11-TEST-PC.pdf')),
-    JSON.stringify({ install: existsSync(rec.install), data: existsSync(rec.data), moved: existsSync(join(act, 'data')) }));
   check('"NOTIQ" shortcuts on the Desktop and in the Start menu', shortcuts.every((d) => existsSync(join(d, 'NOTIQ.lnk'))));
   check('it starts with Windows (in the background: tray icon and floating button only)', runKeyValue() === `"${join(install, 'NOTIQ.exe')}" --background`, runKeyValue() ?? 'not set');
   check('it is listed in Settings › Apps (NOTIQ, this version, its icon, an uninstall command)',
@@ -180,11 +158,14 @@ try {
   // ---- Uninstalling (0.14.0): keeping the data, then (after installing again) deleting it while NOTIQ runs ----
   const gone = async (paths, ms = 30000) => { const end = Date.now() + ms; while (Date.now() < end && paths.some((p) => existsSync(p))) await sleep(500); return paths.every((p) => !existsSync(p)); };
   const runExe = (exe, args, limit = 150000) => new Promise((res) => { const c = spawn(exe, args, { env, stdio: 'ignore' }); const t = setTimeout(() => { c.kill(); res('timeout'); }, limit); c.on('exit', (code) => { clearTimeout(t); res(code); }); });
+  // An activity record of this person's, which uninstalling with 'keep' must leave.
+  mkdirSync(join(act, 'data'), { recursive: true });
+  writeFileSync(join(act, 'data', '2026-11-20.jsonl'), `${JSON.stringify({ k: 'service', t: '2026-11-20T09:00:00.000Z', event: 'start' })}\n`);
   const keepExit = await runExe(join(install, 'NOTIQ.exe'), ['--uninstall', '--keep-data']);
   const keepGone = await gone([install]);
   check('uninstall, keeping the data: the program folder, shortcuts, start-with-Windows and Settings › Apps entries are removed; notes, settings and activity records stay',
     keepExit === 0 && keepGone && shortcuts.every((d) => !existsSync(join(d, 'NOTIQ.lnk'))) && runKeyValue() === null && regValue(UNINSTALL_KEY, 'DisplayName') === null
-    && existsSync(join(data, 'recordings', 'rec-from-synora', 'notes.json')) && existsSync(join(data, 'settings.json')) && existsSync(join(act, 'data', '2026-11-11.jsonl')),
+    && existsSync(join(data, 'recordings', 'rec-from-synora', 'notes.json')) && existsSync(join(data, 'settings.json')) && existsSync(join(act, 'data', '2026-11-20.jsonl')),
     JSON.stringify({ keepExit, installLeft: existsSync(install), run: runKeyValue(), listed: regValue(UNINSTALL_KEY, 'DisplayName') }));
 
   // Installed again from the unzipped folder, it finds the kept notes and runs; uninstalling now must close it first.
@@ -200,12 +181,11 @@ try {
     JSON.stringify({ reinstalled, deleteExit, running: !!(await health()), left: [install, data, join(local, 'NOTIQ')].filter((p) => existsSync(p)) }));
 } finally {
   spawnSync('powershell', ['-NoProfile', '-Command', `Get-Process NOTIQ -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '${run.replace(/'/g, "''")}*' } | Stop-Process -Force`], { stdio: 'ignore' });
-  spawnSync('reg', ['delete', 'HKCU\\Software\\CueNoteTest', '/f'], { stdio: 'ignore' });
-  spawnSync('reg', ['delete', RECORDER_KEY, '/f'], { stdio: 'ignore' });
-  spawnSync('powershell', ['-NoProfile', '-Command', `Get-Process ActivityRecorder, node, NotiqProbe -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '${run.replace(/'/g, "''")}*' } | Stop-Process -Force`], { stdio: 'ignore' });
+  for (const k of testKeys) spawnSync('reg', ['delete', k, '/f'], { stdio: 'ignore' });
+  spawnSync('powershell', ['-NoProfile', '-Command', `Get-Process ${testProcesses.join(', ')} -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '${run.replace(/'/g, "''")}*' } | Stop-Process -Force`], { stdio: 'ignore' });
   gemini.close();
 }
-check('the test left nothing running and removed its registry keys', !(await health()) && ['HKCU\\Software\\CueNoteTest', RECORDER_KEY].every((k) => spawnSync('reg', ['query', k], { stdio: 'ignore' }).status !== 0));
+check('the test left nothing running and removed its registry keys', !(await health()) && testKeys.every((k) => spawnSync('reg', ['query', k], { stdio: 'ignore' }).status !== 0));
 const failed = results.filter((r) => !r).length;
 console.log(`\n${results.length - failed}/${results.length} desktop package checks passed (unzipped package, test install folder and registry key, test double).`);
 process.exit(failed ? 1 : 0);

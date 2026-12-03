@@ -4,7 +4,7 @@
 //   reportHtml(summary, meta) — summary from analysis/day.mjs; meta: { madeAt, complete, version }
 //   footerHtml(summary) — the print footer (page numbers)
 // Sections (NOTIQ 0.13.0): the day's figures, a daily summary with an hour-by-hour chart, applications, websites.
-// Activity Recorder's security findings, device security status and "About this report" were removed (NOTIQ decision 3).
+// The earlier security findings, device security status and "About this report" were removed (NOTIQ decision 3).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { domainToUnicode } from 'node:url';

@@ -31,6 +31,13 @@ Good to know: the free tier has daily limits (when they run out, NOTIQ says so a
 use free-tier inputs to improve its products, so use a paid or company-approved key for confidential meetings. Never
 share your key or commit it. Activity insights never use AI or send anything anywhere.
 
+## Download
+
+Get `NOTIQ-Desktop-<version>.zip` from the **[Releases](https://github.com/Zayan9484/cuenote/releases)** page (Windows
+10/11, 64-bit). Unzip it and run `NOTIQ.exe`: it installs itself for you, no administrator rights needed. NOTIQ is not
+code-signed yet, so Windows SmartScreen may say it protected your PC: choose **More info › Run anyway**. Then add your
+own Gemini key (below) for AI notes; activity insights work without one.
+
 ## NOTIQ desktop app
 
 **Run from source** (Windows, Node 22+):
@@ -104,6 +111,10 @@ kit/            the colleague test kit
 scripts/        builds, packaging and the test suites
 docs/           IT notes
 ```
+
+## Licence
+
+MIT: see [LICENSE](LICENSE). The software comes without warranty.
 
 ## Third-party code
 

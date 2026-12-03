@@ -1,4 +1,4 @@
-// NOTIQ's activity service (built as the Activity Recorder service until 0.4.2).
+// NOTIQ's activity service (first built as a separate app's service).
 //
 // Inside NOTIQ it runs in Electron's utilityProcess, started by activity/controller.mjs, and talks over
 // process.parentPort. Run by itself (tests, tools) it reads JSON lines on standard input and writes them on standard
@@ -183,7 +183,7 @@ function daySummary(day) {
 function reportList() {
   const dir = reportsDir(DATA);
   if (!existsSync(dir)) return [];
-  const days = new Set(readdirSync(dir).map((f) => /^(?:NOTIQ-Report|Activity-Recorder)-(\d{4}-\d{2}-\d{2})-/.exec(f)?.[1]).filter(Boolean));
+  const days = new Set(readdirSync(dir).map((f) => /^(?:NOTIQ-Report)-(\d{4}-\d{2}-\d{2})-/.exec(f)?.[1]).filter(Boolean));
   return [...days].sort().reverse().map((day) => {
     const info = reportInfo(DATA, day);
     return info ? { day, madeAt: info.madeAt, complete: info.complete, pdf: info.pdf ? join(dir, info.pdf) : null } : null;

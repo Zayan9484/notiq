@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-export const NOTICE_VERSION = 2;   // 1: Activity Recorder's notice; 2: NOTIQ's notice (activity/notice.mjs)
+export const NOTICE_VERSION = 2;   // 1: the earlier standalone app's notice; 2: NOTIQ's notice (activity/notice.mjs)
 const RESTART_MS = Number(process.env.NOTIQ_ACTIVITY_RESTART_MS ?? 3000);
 const MAX_RESTARTS_PER_HOUR = 5;
 

@@ -1,5 +1,5 @@
 // Makes the daily report: the day's records → summary (analysis/day.mjs) → HTML → PDF, saved in <data>\reports\ as
-// NOTIQ-Report-<day>-<computer>.pdf (Activity-Recorder-… before NOTIQ; both are recognised) with the summary beside it (.json, which also says whether the day was
+// NOTIQ-Report-<day>-<computer>.pdf (older names are recognised too) with the summary beside it (.json, which also says whether the day was
 // complete when the report was made). A report made during the day is "day so far"; after midnight the final one
 // replaces it. If the old PDF is open in a viewer (locked), the new one is saved beside it with the time added.
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,9 +13,8 @@ import { footerHtml, reportHtml } from './html.mjs';
 import { printPdf } from './print.mjs';
 
 const pad = (n) => String(n).padStart(2, '0');
-// Report file names: NOTIQ-Report-… now; Activity-Recorder-… from the standalone app (moved into NOTIQ with its data).
 const PREFIX = 'NOTIQ-Report';
-const DAY_OF = /^(?:NOTIQ-Report|Activity-Recorder)-(\d{4}-\d{2}-\d{2})-/;
+const DAY_OF = /^(?:NOTIQ-Report)-(\d{4}-\d{2}-\d{2})-/;
 const safe = (s) => (String(s ?? '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'this-laptop');
 export const reportsDir = (dataDir) => join(dataDir, 'reports');
 export const dayEnd = (day) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d + 1).getTime(); };

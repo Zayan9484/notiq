@@ -14,7 +14,7 @@ decisions: [NOTIQ-PLAN.md](NOTIQ-PLAN.md). The CueNote browser extension's hosti
 | Uninstall (asks) | `"%LOCALAPPDATA%\Programs\NOTIQ\NOTIQ.exe" --uninstall` |
 | Uninstall, unattended | add `--keep-data` (the QuietUninstallString) or `--delete-data`; a running NOTIQ is closed first |
 | Update | Run the newer `NOTIQ.exe` while NOTIQ is not running; data and settings stay |
-| Replaces | Synora (0.10.x) and CueNote Desktop (their notes move to NOTIQ), and the standalone Activity Recorder (uninstalled; its records move to NOTIQ) |
+| Replaces | Synora (0.10.x) and CueNote Desktop (their notes move to NOTIQ) |
 | Signing | Not code-signed yet: SmartScreen warns until a company certificate is used |
 
 ## Data (all on the PC; nothing is uploaded by NOTIQ itself)

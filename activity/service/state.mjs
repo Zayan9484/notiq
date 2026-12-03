@@ -1,4 +1,4 @@
-// Small files in the data folder: consent.json (written by ActivityRecorder.exe when the person turns recording on),
+// Small files in the data folder: consent.json (written when the person turns recording on),
 // state.json (where the history reading got to) and the service log (problems only, never activity).
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

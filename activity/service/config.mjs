@@ -1,4 +1,4 @@
-// Settings and locations for NOTIQ's activity service (activity/, built as Activity Recorder until 0.4.2). The module keeps
+// Settings and locations for NOTIQ's activity service (activity/, first built as a separate app). The module keeps
 // its own code, rules and data folder; it reads only NOTIQ's version from the app's package.json.
 //   NOTIQ_ACTIVITY_DATA           data folder (default %LOCALAPPDATA%\NOTIQ\activity)
 //   NOTIQ_ACTIVITY_CONFIG         JSON that overrides config/defaults.json (tests use short intervals)

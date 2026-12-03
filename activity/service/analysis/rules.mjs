@@ -1,6 +1,6 @@
 // Loads the category rules: activity/rules/categories.json (bundled), replaced by a file of the same name in
 // <data>\rules\ if there is one (so an organisation can edit its own categories without changing the app).
-// (The threat, lookalike-brand and program-review lists were part of Activity Recorder's security findings; removed in
+// (The threat, lookalike-brand and program-review lists were part of the earlier security findings; removed in
 // NOTIQ 0.13.0.)
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

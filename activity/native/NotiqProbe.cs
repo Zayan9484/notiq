@@ -1,4 +1,4 @@
-// NotiqProbe.exe: NOTIQ's Windows readings for activity insights (from Activity Recorder's ActivityRecorder.exe, 0.1.0-0.4.2,
+// NotiqProbe.exe: NOTIQ's Windows readings for activity insights (from the earlier standalone activity app,
 // keeping its tested reading code: classes Native, AppInfo and Probe are unchanged).
 //   - Every 2 s: which program is in front (exe, file location, product, company, signer) and the seconds since the
 //     last keyboard or mouse input. Never window titles, what is typed, or anything on the screen.

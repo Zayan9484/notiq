@@ -1,10 +1,10 @@
 {
-  "name": "training-notes-assistant",
-  "version": "0.15.0",
+  "name": "notiq",
+  "version": "0.15.1",
   "private": true,
-  "description": "Prototype: timestamped notes beside an internal training video, with Markdown/Word/PDF export.",
+  "description": "NOTIQ: activity insights and AI notes for Windows, and the CueNote browser extension.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },

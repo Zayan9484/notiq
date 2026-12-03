@@ -1,5 +1,5 @@
 // Website helpers: the site a host belongs to, and its category.
-// (Threat lists and lookalike checks were part of Activity Recorder's security findings; NOTIQ removed them in 0.13.0.)
+// (Threat lists and lookalike checks were part of the earlier security findings; NOTIQ removed them in 0.13.0.)
 
 // Two-part endings, so that bbc.co.uk and dawn.com.pk are sites of their own. A short built-in list, not the full
 // Public Suffix List (that would be a download); unknown endings fall back to the last two labels.

@@ -1,11 +1,10 @@
 // Checks NOTIQ's activity insights inside the app (Stage 3 of docs/NOTIQ-PLAN.md), with NO external requests and nothing
 // real looked at: NOTIQ runs in Electron test mode (every window off-screen, without focus), the real NotiqProbe.exe
 // runs with made-up readings (NOTIQ_ACTIVITY_FAKE=1), and the browser history comes from sample Chrome (two profiles)
-// and Edge History files made here. The person's own activity folder and Activity Recorder install are never touched.
+// and Edge History files made here. The person's own activity folder is never touched.
 // Checks: off until turned on; one probe and one service; restarted when stopped; programs and websites reach the
 // Activity view; a report printed by Electron; turning off stops everything; quitting saves the report and leaves
-// nothing running; the next start needs no new consent; company mode refuses the records to the app's windows;
-// Activity Recorder's data folder is brought in.
+// nothing running; the next start needs no new consent; company mode refuses the records to the app's windows.
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -198,7 +197,7 @@ try {
   const utf16 = (s) => [...s].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('').toUpperCase();
   check('the report\'s figures: programs and websites of the day, active and idle time, no findings or security status; the PDF is titled NOTIQ',
     saved.summary?.apps?.some((a) => a.name === 'FakeEditor') && saved.summary?.websites?.some((w) => w.site === 'w3schools.com') && saved.summary.totals.activeSec > 0
-    && !['findings', 'security', 'notChecked', 'counts'].some((k) => k in saved.summary) && (pdfText.includes('(NOTIQ') || pdfText.toUpperCase().includes(`FEFF${utf16('NOTIQ')}`)) && !/Activity Recorder/.test(pdfText),
+    && !['findings', 'security', 'notChecked', 'counts'].some((k) => k in saved.summary) && (pdfText.includes('(NOTIQ') || pdfText.toUpperCase().includes(`FEFF${utf16('NOTIQ')}`)),
     JSON.stringify({ apps: saved.summary?.apps?.map((a) => a.name), keys: Object.keys(saved.summary ?? {}) }));
 
   // ---- Stage 5, point 4: opening NOTIQ again while it runs starts nothing more ----
@@ -220,8 +219,8 @@ try {
       labels: [...document.querySelectorAll('[title], [aria-label], [placeholder], [alt]')].map((e) => [e.title, e.getAttribute('aria-label'), e.placeholder, e.alt].filter(Boolean).join(' ')).join(' | ') };
   })()`);
   const titles = (await notes.eval('window.cuenote.testInfo()')).windows.filter((t) => !/^CueNote test (source|meeting)$/.test(t));   // the test-only windows
-  const wrong = [shown.title, shown.text, shown.labels, ...titles].join(' ').match(/Synora|CueNote|Activity Recorder|Activity-Recorder/gi) ?? [];
-  check('every word and label in NOTIQ\'s window (Settings and the Activity tab included), and every window title, says NOTIQ: no Synora, CueNote or Activity Recorder',
+  const wrong = [shown.title, shown.text, shown.labels, ...titles].join(' ').match(/Synora|CueNote/gi) ?? [];
+  check('every word and label in NOTIQ\'s window (Settings and the Activity tab included), and every window title, says NOTIQ: no Synora or CueNote',
     wrong.length === 0 && /NOTIQ/.test(shown.title) && titles.every((t) => /NOTIQ/.test(t) || t === ''), `${wrong.join(', ')} · titles: ${titles.join(' | ')}`);
 
   // ---- Turning off stops everything; on again ----
@@ -352,33 +351,6 @@ try {
   if (toolWinExit === 'timeout') toolWin.kill();
   check('closing the company tool\'s window ends it', toolWinExit !== 'timeout', String(toolWinExit));
 
-  // ==== 4. Activity Recorder's data folder is brought in ====
-  const tdata = join(run, 'rec-data');
-  const old = join(run, 'Activity Recorder');
-  const tact = join(run, 'rec-target', 'activity');
-  mkdirSync(join(old, 'data'), { recursive: true });
-  mkdirSync(join(old, 'reports'), { recursive: true });
-  writeFileSync(join(old, 'consent.json'), JSON.stringify({ acceptedAt: '2026-11-11T12:20:11.430Z', noticeVersion: 1 }));
-  writeFileSync(join(old, 'data', '2026-11-11.jsonl'), `${JSON.stringify({ k: 'web', t: '2026-11-11T12:20:35.000Z', domain: 'www.w3schools.com', browser: 'edge', profile: 'Default', how: 'link' })}\n`);
-  writeFileSync(join(old, 'reports', 'Activity-Recorder-2026-11-11-TEST-PC.pdf'), '%PDF-1.4 old');
-  notes = await startApp(baseEnv(tdata, tact, { CUENOTE_RECORDER_DATA: old, CUENOTE_RECORDER_INSTALL_DIR: join(run, 'no-rec-install') }));
-  const m = await info(notes);
-  check('Activity Recorder\'s records and reports are moved into NOTIQ (one rename); its old notice is not taken as consent for NOTIQ',
-    !existsSync(old) && existsSync(join(tact, 'data', '2026-11-11.jsonl')) && existsSync(join(tact, 'reports', 'Activity-Recorder-2026-11-11-TEST-PC.pdf')) && m.on === false && !m.pids.probe,
-    JSON.stringify({ oldLeft: existsSync(old), m }));
-  const tlog = existsSync(join(tdata, 'logs', 'notiq.log')) ? readFileSync(join(tdata, 'logs', 'notiq.log'), 'utf8') : '';
-  check('NOTIQ\'s own log says Activity Recorder was brought in (the line was lost before 0.13.1)', /\[activity\] Activity Recorder brought into NOTIQ: .*data true/.test(tlog), tlog.slice(-400));
-  await quitApp(notes);
-
-  // What a real PC showed: Activity Recorder's uninstaller writes a last log line after the data has moved, which makes a
-  // new "Activity Recorder\logs\app.log". The next start keeps that line in NOTIQ's activity logs and removes the folder.
-  mkdirSync(join(old, 'logs'), { recursive: true });
-  writeFileSync(join(old, 'logs', 'app.log'), '2026-11-12T11:32:44.2982997Z uninstalled unknown (records and reports kept)\n');
-  notes = await startApp(baseEnv(tdata, tact, { CUENOTE_RECORDER_DATA: old, CUENOTE_RECORDER_INSTALL_DIR: join(run, 'no-rec-install') }));
-  const kept = existsSync(join(tact, 'logs', 'activity-recorder-uninstall.log')) ? readFileSync(join(tact, 'logs', 'activity-recorder-uninstall.log'), 'utf8') : '';
-  check('a leftover "Activity Recorder" folder holding only the uninstaller\'s log is tidied away, its line kept in NOTIQ\'s activity logs; the moved records stay',
-    !existsSync(old) && /uninstalled unknown/.test(kept) && existsSync(join(tact, 'data', '2026-11-11.jsonl')), JSON.stringify({ oldLeft: existsSync(old), kept }));
-  await quitApp(notes);
 } catch (err) {
   check(`no error (${err.message})`, false, appLog.slice(-2000));
 } finally {

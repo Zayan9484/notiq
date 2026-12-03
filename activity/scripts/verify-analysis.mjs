@@ -2,7 +2,7 @@
 // programs (the same program after an update is one row; parts of Windows are one row), website visits without
 // duplicates, the daily summary's sentences, own category files and the analysis tool. Made-up days only; it reads
 // nothing real. Output: activity/tmp/verify-analysis/.
-// (Until NOTIQ 0.12.0 this also checked Activity Recorder's security findings, removed in 0.13.0.)
+// (Until NOTIQ 0.12.0 this also checked the security findings, removed in 0.13.0.)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -49,7 +49,7 @@ const web = (domain, t, how = 'link', extra = {}) => ({ k: 'web', t, domain, bro
 const records = [
   { k: 'service', t: at(9, 0), event: 'start', version: '0.12.0' },
   { k: 'device', t: at(9, 0), computer: 'TEST-PC', user: 'tester', os: 'Windows 11 Pro (build 26200)', version: '0.12.0' },
-  // A security record as Activity Recorder 0.2-0.4 wrote them: kept in old data, ignored now.
+  // A security record as the earlier standalone app wrote them: kept in old data, ignored now.
   { k: 'security', t: at(9, 1), defender: { realTime: false }, firewall: [{ profile: 'Public', enabled: false }] },
   { k: 'proc', t: at(9, 0), event: 'running', exe: 'MsMpEng.exe', path: 'C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\MsMpEng.exe', signed: 'valid' },
   app('WINWORD.EXE', 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE', at(9, 2), at(10, 2), 3300, { product: 'Microsoft Word', idleSec: 300 }),
@@ -143,7 +143,7 @@ check('a day with recording but no use: said plainly, no made-up figures', summa
   const v = (t, domain, how, browser = 'chrome', profile = 'Default') => ({ k: 'web', t: at(...t), domain, browser, profile, how });
   const a = (from, to, exe, product, active) => ({ k: 'app', from: at(...from), to: at(...to), exe, product, path: `C:\\Program Files\\WindowsApps\\X\\${exe}`, activeSec: active, idleSec: 0 });
   const recs = [
-    // Carried over from Activity Recorder: in use after midnight, locked 00:06–00:40, then no records until a start at 09:41
+    // Carried over from an earlier app: in use after midnight, locked 00:06–00:40, then no records until a start at 09:41
     // (the PC asleep without a stop record).
     a([0, 0, 0], [0, 6, 0], 'chrome.exe', 'Google Chrome', 360),
     v([0, 1, 27], 'hr.example-people.test', 'reload'),                 // a tab reloaded: the site's only entry that day

@@ -1,7 +1,7 @@
 # NOTIQ: checking the package on a clean Windows PC
 
 Stage 6 of [NOTIQ-PLAN.md](NOTIQ-PLAN.md). The automated package test installs into test folders on the development PC;
-this check is the one thing it cannot do: a Windows account that has never had CueNote, Synora, Activity Recorder or NOTIQ.
+this check is the one thing it cannot do: a Windows account that has never had CueNote, Synora or NOTIQ.
 
 **Where:** another PC, a virtual machine, or a **new local Windows user account on this PC** (Settings › Accounts ›
 Other users › Add account). NOTIQ installs per user, so a new account has none of its files, settings or registry

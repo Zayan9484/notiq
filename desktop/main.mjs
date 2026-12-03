@@ -20,7 +20,6 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { createActivityController, NOTICE_VERSION, printHtmlToPdf, readActivityConsent } from '../activity/controller.mjs';
-import { migrateActivityRecorder, activityRecorderWaiting } from '../activity/migrate.mjs';
 import { parsePublicKey } from '../activity/crypto.mjs';
 import { companyReports, makeKeyFiles } from '../activity/company.mjs';
 
@@ -102,16 +101,10 @@ const LOCAL = process.env.LOCALAPPDATA ?? app.getPath('appData');
 const INSTALL = process.env.CUENOTE_DESKTOP_INSTALL_DIR ?? join(LOCAL, 'Programs', 'NOTIQ');
 
 // ---- Activity insights (activity/): data in %LOCALAPPDATA%\NOTIQ\activity -------------------------------------
-// Tests never touch the person's real activity folder or Activity Recorder install: in test mode the activity data is in the
-// test data folder, and Activity Recorder is brought in only when the test points CUENOTE_RECORDER_* at its own test copies.
-// CUENOTE_DESKTOP_LOCALAPPDATA (tests) stands in for %LOCALAPPDATA% when bringing Activity Recorder in.
+// Tests never touch the person's real activity folder: in test mode the activity data is in the test data folder.
+// CUENOTE_DESKTOP_LOCALAPPDATA (tests) stands in for %LOCALAPPDATA%.
 const ACTIVITY_LOCAL = process.env.CUENOTE_DESKTOP_LOCALAPPDATA ?? LOCAL;
 const ACTIVITY_DIR = process.env.NOTIQ_ACTIVITY_DATA ?? (TEST && !process.env.CUENOTE_DESKTOP_LOCALAPPDATA ? join(DATA, 'activity') : join(ACTIVITY_LOCAL, 'NOTIQ', 'activity'));
-const RECORDER_ALLOWED = !TEST || !!(process.env.CUENOTE_RECORDER_INSTALL_DIR || process.env.CUENOTE_RECORDER_DATA);
-function bringInActivityRecorder() {
-  if (!RECORDER_ALLOWED || !activityRecorderWaiting(ACTIVITY_LOCAL)) return null;
-  return migrateActivityRecorder({ local: ACTIVITY_LOCAL, activityDir: ACTIVITY_DIR, log });
-}
 /**
  * How NOTIQ is deployed: "personal" (the person sees their own activity insights) or "company" (records kept for the
  * organisation; this PC's NOTIQ shows that recording is on, but not the records). Set by IT in
@@ -329,7 +322,6 @@ if (process.argv.includes('--uninstall')) {
   let ok = !oldRunning && !(running && installedVersion !== VERSION);
   if (ok) {
     moveOldDataOnce();
-    bringInActivityRecorder();
     // A key file shipped next to the app (the colleague kit with the owner's key) is saved for this user, never copied.
     const kitKey = readKeyFile(join(exeDir, 'gemini-key.txt'));
     if (kitKey) writeSettings({ ...readSettings(), key: kitKey });
@@ -368,7 +360,7 @@ if (process.argv.includes('--uninstall')) {
 }
 
 // ---- Diagnostics: capture problems go to %APPDATA%\NOTIQ\logs\notiq.log (no notes, no sound) ----------------------
-// A function, not a constant: install mode logs (bringing Activity Recorder in) before this part of the file has run.
+// A function, not a constant: install mode can log before this part of the file has run.
 function logFile() { return join(DATA, 'logs', 'notiq.log'); }
 function log(kind, message) {
   try {
@@ -420,8 +412,6 @@ function startSystemAudio(target, send) {
 async function start() {
   // Saved notes and settings from Synora's folder, if they were not moved when installing (for example a run from source).
   if (oldDataWaiting() && !oldAppRunning()) moveOldDataOnce();
-  // The standalone Activity Recorder, if it was not brought in when installing.
-  bringInActivityRecorder();
   const settings = readSettings();
   applyKey(settings.key ?? null);
   // The built-in CueNote server (AI notes, Word/PDF/Markdown exports), allowed to take this app's recordings.

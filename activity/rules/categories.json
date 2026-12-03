@@ -81,6 +81,6 @@
     "File sharing and download": ["qbittorrent.exe", "utorrent.exe", "bittorrent.exe", "transmission-qt.exe", "idman.exe", "fdm.exe"],
     "Games": ["steam.exe", "epicgameslauncher.exe", "robloxplayerbeta.exe", "battle.net.exe"],
     "Security": ["msmpeng.exe", "securityhealthsystray.exe", "securityhealthui.exe"],
-    "NOTIQ": ["notiq.exe", "synora.exe", "cuenote.exe", "activityrecorder.exe"]
+    "NOTIQ": ["notiq.exe", "synora.exe", "cuenote.exe"]
   }
 }

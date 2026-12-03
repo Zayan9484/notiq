@@ -39,7 +39,7 @@ check('a browser to print with is found on this PC (Chrome, then Edge)', findBro
   check('page: NOTIQ\'s sections are there: the figures, a daily summary, applications, websites',
     ['Daily activity report', 'Active time', 'Idle time', 'Programs used', 'Daily summary', '>Applications<', '>Websites<'].every((x) => html.includes(x)));
   check('page: the security and compliance sections, "About this report", rule notes and claims are gone',
-    !/Security and compliance|Device security|About this report|What this does not show|Rules used|Findings|threat|lookalike|Not checked|not sent anywhere|Activity Recorder|Signature|Publisher/i.test(text), (text.match(/Security and compliance|Device security|About this report|What this does not show|Rules used|Findings|threat|lookalike|Not checked|not sent anywhere|Activity Recorder|Signature|Publisher/i) ?? [])[0]);
+    !/Security and compliance|Device security|About this report|What this does not show|Rules used|Findings|threat|lookalike|Not checked|not sent anywhere|Signature|Publisher/i.test(text), (text.match(/Security and compliance|Device security|About this report|What this does not show|Rules used|Findings|threat|lookalike|Not checked|not sent anywhere|Signature|Publisher/i) ?? [])[0]);
   check('page: NOTIQ\'s logo and wordmark are drawn in (no files or fonts fetched)', /<svg[^>]*width="30"[\s\S]*?rotate\(180 399\.75 399\.75\)/.test(html) && /<svg[^>]*viewBox="0 0 378\.58 79\.3"/.test(html));
   check('page: values from records are escaped (no script can run)', !html.includes('<script>') && html.includes('&lt;script&gt;'));
   check('page: loads nothing from the internet (no web addresses, no external files)', !/https?:\/\//i.test(html) && !/<link|<script|@import|url\((?!#)/i.test(html));
@@ -55,7 +55,7 @@ check('a browser to print with is found on this PC (Chrome, then Edge)', findBro
   const emptyHtml = reportHtml(empty, meta(true));
   check('page: a day without records says so, with no made-up figures', emptyHtml.includes('Nothing was recorded on this day.') && !emptyHtml.includes('Daily summary') && emptyHtml.includes('No programs recorded.') && emptyHtml.includes('No websites visited'));
   const footer = footerHtml(s);
-  check('footer: page numbers, NOTIQ, computer and day (no claims)', footer.includes('pageNumber') && footer.includes('totalPages') && footer.includes('NOTIQ daily activity report') && footer.includes('DEMO-LT-0042') && footer.includes(DAY) && !/sent anywhere|Activity Recorder/.test(footer));
+  check('footer: page numbers, NOTIQ, computer and day (no claims)', footer.includes('pageNumber') && footer.includes('totalPages') && footer.includes('NOTIQ daily activity report') && footer.includes('DEMO-LT-0042') && footer.includes(DAY) && !/sent anywhere/.test(footer));
 }
 
 // ---- Making reports ----
@@ -92,10 +92,10 @@ for (const r of sampleDay(DAY)) store.append(r);
 // ---- Old reports deleted ----
 {
   const dir = join(data, 'reports');
-  writeFileSync(join(dir, 'Activity-Recorder-2020-01-01-OLD.pdf'), 'x');
-  writeFileSync(join(dir, 'Activity-Recorder-2020-01-01-OLD.json'), '{}');
+  const old = ['NOTIQ-Report-2020-01-01-OLD.pdf', 'NOTIQ-Report-2020-01-01-OLD.json'];
+  for (const f of old) writeFileSync(join(dir, f), 'x');
   const removed = pruneReports(data, 90);
-  check('reports older than 90 days are deleted, newer ones kept', removed.length === 2 && readdirSync(dir).some((f) => f.includes('2026-11-10')));
+  check('reports older than 90 days are deleted, newer ones kept', removed.length === old.length && readdirSync(dir).some((f) => f.includes('2026-11-10')));
 }
 
 // ---- Failures: no browser, time limit ----

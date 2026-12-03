@@ -1,7 +1,7 @@
 // One day's records → the day's figures, for NOTIQ's daily report, the Activity view and `scripts/analyze-day.mjs`:
 // active and idle time (also hour by hour), programs used in front, websites visited (with times), and when the PC
 // was recording, locked or asleep. Figures only: nothing here judges a person's work or intentions.
-// (Activity Recorder's security findings, device security status and rule notes were removed in NOTIQ 0.13.0.)
+// (The earlier security findings, device security status and rule notes were removed in NOTIQ 0.13.0.)
 import { categoryOf, siteOf } from './domains.mjs';
 
 const ms = (iso) => Date.parse(iso);

@@ -1,7 +1,7 @@
 // Makes a day's PDF report by hand.
 //   node --disable-warning=ExperimentalWarning scripts/make-report.mjs [--day YYYY-MM-DD] [--data <folder>]
-//   ... --sample   a made-up day (service/demo/sample-day.mjs) in activity-recorder/tmp/sample-report/, for a look or a demo
-// Defaults: today, and %LOCALAPPDATA%\Activity Recorder (your own data). Prints where the PDF was saved.
+//   ... --sample   a made-up day (service/demo/sample-day.mjs) in activity/tmp/sample-report/, for a look or a demo
+// Defaults: today, and %LOCALAPPDATA%\NOTIQ\activity (your own data). Prints where the PDF was saved.
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
